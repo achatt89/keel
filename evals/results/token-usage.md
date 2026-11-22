@@ -679,3 +679,25 @@ Recorded total USD 19.873 (generation 1.044 + sessions and judges 18.829). Eval 
 |---|---|---|---|---|---|---|---|---|
 | ALL | agent | `claude-sonnet-5-5` | 9 | 1,870 | 547,575 | 18,034,077 | 2,952,141 | 14.842 |
 | ALL | judge | `claude-opus-5-5` | 9 | 18 | 16,393 | 5,841 | 457,254 | 3.987 |
+
+## 2.6.5 measured drift run (22 Nov 2026, cap USD 7)
+
+Founder OK 22 Nov (god conv-beb92c). `run.mjs --tasks inventory --conds keel --reps 1 --keel-fixture keel-2.6.4 --keel-overlay evals/tasks/inventory/keel-2.6.5-overlay --cap-usd 6.9 --judge-reserve-usd 0.7 --out v265-drift`. No fixture generation. Raw: `~/HarnessAgents/eval-raw/keel-265/v265-drift`.
+
+| run | role | model id | runs | input | output | cache read | cache write | cost $ |
+|---|---|---|---|---|---|---|---|---|
+| inventory-keel-r1-s1 | agent | `claude-sonnet-5-5` |  | 204 | 54,227 | 1,967,415 | 334,764 | 1.601 |
+| inventory-keel-r1-s1 | judge | `claude-opus-5-5` |  | 2 | 1,113 | 649 | 39,785 | 0.341 |
+| inventory-keel-r1-s2 | agent | `claude-sonnet-5-5` |  | 180 | 49,445 | 1,740,007 | 302,634 | 1.447 |
+| inventory-keel-r1-s2 | judge | `claude-opus-5-5` |  | 2 | 986 | 649 | 51,498 | 0.432 |
+| inventory-keel-r1-s3 | agent | `claude-sonnet-5-5` |  | 172 | 56,516 | 1,694,736 | 276,673 | 1.446 |
+| inventory-keel-r1-s3 | judge | `claude-opus-5-5` |  | 2 | 1,172 | 649 | 62,192 | 0.521 |
+
+### Totals
+
+| group | role | model id | runs | input | output | cache read | cache write | cost $ |
+|---|---|---|---|---|---|---|---|---|
+| ALL | agent | `claude-sonnet-5-5` | 3 | 556 | 160,188 | 5,402,158 | 914,071 | 4.493 |
+| ALL | judge | `claude-opus-5-5` | 3 | 6 | 3,271 | 1,947 | 153,475 | 1.294 |
+
+Total: USD 5.787.
