@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "name": "keel",
   "repository": "https://github.com/achatt89/keel",
-  "version": "2.6.5",
+  "version": "2.6.6",
   "latest": "2.6.5",
   "date": "2026-11-19",
   "headline": "The drift check reads the keystone, the docs index and the plan's checkboxes.",
@@ -73,6 +73,18 @@
   },
   "versions": [
     {
+      "version": "2.6.6",
+      "date": "2026-11-22",
+      "audience": "internal",
+      "headline": "Release notes only: the 2.6.5 entry now gives its measured result (drift in 1 of 3 sessions, bar not met) in place of \"Not measured\". Results in `evals/results/measured-2.6.5.md`. No change to /keel behaviour; userVersion stays 2.6.5.",
+      "summary": "Release notes only: the 2.6.5 entry now gives its measured result (drift in 1 of 3 sessions, bar not met) in place of \"Not measured\". Results in `evals/results/measured-2.6.5.md`. No change to /keel behaviour; userVersion stays 2.6.5.",
+      "highlights": [],
+      "notes": "Release notes only: the 2.6.5 entry now gives its measured result (drift in 1 of 3 sessions,\nbar not met) in place of \"Not measured\". Results in `evals/results/measured-2.6.5.md`. No change\nto /keel behaviour; userVersion stays 2.6.5.",
+      "tag": "keel--v2.6.6",
+      "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.6",
+      "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.5...keel--v2.6.6"
+    },
+    {
       "version": "2.6.5",
       "date": "2026-11-19",
       "audience": "user",
@@ -83,7 +95,7 @@
         "Doc sync re-reads keystone and plan rows against the code",
         "The phase merge step ticks deliverables whose files exist"
       ],
-      "notes": "`/keel check` and doc sync now cover the three places where documents still fell behind the code\nin our 2.6.4 test: the AGENTS.md rules table, the docs index, and the plan's deliverable\ncheckboxes. A rules-table row that still says \"Not built yet: Phase 1\" after Phase 1 merged, a\ndocs index line that calls a built decision record \"reserved\", and an unticked deliverable whose\nfiles exist are now reported, and doc sync re-reads those rows, plus every open deferred item,\nagainst the code. Only working documents and the check change; no record document is shortened\nand no document type is removed.\n\n**Not measured.** This release had no model test run. We replayed the new checks, with no model\ncalls, on the saved folders from the 2.6.4 test: they report the drift the judge found in 3 of\nthe 4 failing sessions (the rules table in one, the docs index in two, the unticked deliverables\nin one). The fourth (an outdated deferred-item note and a requirement that overstated a test)\nneeds reading, which doc sync now does but the check cannot. The checks also reported real slips\nthe judge passed: the docs index line in one passing session, and unticked Phase 1 deliverables\nin all 9 sessions. Whether this lowers the drift rate is not known until it is measured.\n\n### Added\n- **`/keel check` reports three more kinds of drift:**\n  - `adr-status-stale` now also reads table rows in `AGENTS.md` and `CLAUDE.md`, such as the\n    hard-invariants Gap cell, when a row says *not built* for a phase it names and the plan shows that phase built;\n  - `adr-mention-stale`: a line in `README.md`, `docs/README.md`, `AGENTS.md` or `CLAUDE.md` that calls a\n    decision record *reserved* or *proposed* while its file says Accepted or Built;\n  - `deliverable-unticked`: in a ✅ or merged phase, a `- [ ]` deliverable whose files all exist.\n\n### Changed\n- **Doc sync re-reads keystone and plan rows against the code**: each hard-invariants \"Enforced by\"\n  and \"Gap\" cell, every open Deferred items row, merged-phase deliverables, and the index lines that\n  name decision records or phases. Cells are updated to what the code and tests show; no rule,\n  row or deferred item is deleted.\n- **The phase merge step ticks deliverables whose files exist**; one not done stays unticked with\n  what is missing and becomes a deferred item.\n\n### Upgrading\n`/keel upgrade` reinstalls `.keel/check.mjs`, lists the new findings for information and replaces\n`doc-sync.js`; it proposes the merge-step line for unfinished phase scripts. The next doc sync\nfixes the findings. Nothing is applied without your approval.",
+      "notes": "`/keel check` and doc sync now cover the three places where documents still fell behind the code\nin our 2.6.4 test: the AGENTS.md rules table, the docs index, and the plan's deliverable\ncheckboxes. A rules-table row that still says \"Not built yet: Phase 1\" after Phase 1 merged, a\ndocs index line that calls a built decision record \"reserved\", and an unticked deliverable whose\nfiles exist are now reported, and doc sync re-reads those rows, plus every open deferred item,\nagainst the code. Only working documents and the check change; no record document is shortened\nand no document type is removed.\n\n**Measured (22 Nov): our bar is not met.** In one test run of three build sessions (USD 5.79), the\ndocuments fell behind the code in 1 of 3 sessions; our bar is at most 1 in 9. The three kinds of\ndrift this release checks for did not appear: no rules-table row said \"not built\" for a built\nphase, no docs index line called a built decision record \"reserved\", and deliverables were ticked\nat each merge. The one failure was a rules-table cell saying a rule was tested on one path only\nafter the last phase had added tests for the others: a judgement the check cannot make. Three\nsessions is a small sample, so this does not show a change in the drift rate. Before the run we\nreplayed the checks, with no model calls, on the saved 2.6.4 test folders: they report the drift\nthe judge found in 3 of the 4 failing sessions.\n\n### Added\n- **`/keel check` reports three more kinds of drift:**\n  - `adr-status-stale` now also reads table rows in `AGENTS.md` and `CLAUDE.md`, such as the\n    hard-invariants Gap cell, when a row says *not built* for a phase it names and the plan shows that phase built;\n  - `adr-mention-stale`: a line in `README.md`, `docs/README.md`, `AGENTS.md` or `CLAUDE.md` that calls a\n    decision record *reserved* or *proposed* while its file says Accepted or Built;\n  - `deliverable-unticked`: in a ✅ or merged phase, a `- [ ]` deliverable whose files all exist.\n\n### Changed\n- **Doc sync re-reads keystone and plan rows against the code**: each hard-invariants \"Enforced by\"\n  and \"Gap\" cell, every open Deferred items row, merged-phase deliverables, and the index lines that\n  name decision records or phases. Cells are updated to what the code and tests show; no rule,\n  row or deferred item is deleted.\n- **The phase merge step ticks deliverables whose files exist**; one not done stays unticked with\n  what is missing and becomes a deferred item.\n\n### Upgrading\n`/keel upgrade` reinstalls `.keel/check.mjs`, lists the new findings for information and replaces\n`doc-sync.js`; it proposes the merge-step line for unfinished phase scripts. The next doc sync\nfixes the findings. Nothing is applied without your approval.",
       "tag": "keel--v2.6.5",
       "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.5",
       "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.4...keel--v2.6.5"

@@ -3,6 +3,13 @@
 All notable changes to Keel are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [2.6.6] — 2026-11-22
+<!-- audience: internal -->
+
+Release notes only: the 2.6.5 entry now gives its measured result (drift in 1 of 3 sessions,
+bar not met) in place of "Not measured". Results in `evals/results/measured-2.6.5.md`. No change
+to /keel behaviour; userVersion stays 2.6.5.
+
 ## [2.6.5] — 2026-11-19
 <!-- headline: The drift check reads the keystone, the docs index and the plan's checkboxes. -->
 
@@ -14,13 +21,15 @@ files exist are now reported, and doc sync re-reads those rows, plus every open 
 against the code. Only working documents and the check change; no record document is shortened
 and no document type is removed.
 
-**Not measured.** This release had no model test run. We replayed the new checks, with no model
-calls, on the saved folders from the 2.6.4 test: they report the drift the judge found in 3 of
-the 4 failing sessions (the rules table in one, the docs index in two, the unticked deliverables
-in one). The fourth (an outdated deferred-item note and a requirement that overstated a test)
-needs reading, which doc sync now does but the check cannot. The checks also reported real slips
-the judge passed: the docs index line in one passing session, and unticked Phase 1 deliverables
-in all 9 sessions. Whether this lowers the drift rate is not known until it is measured.
+**Measured (22 Nov): our bar is not met.** In one test run of three build sessions (USD 5.79), the
+documents fell behind the code in 1 of 3 sessions; our bar is at most 1 in 9. The three kinds of
+drift this release checks for did not appear: no rules-table row said "not built" for a built
+phase, no docs index line called a built decision record "reserved", and deliverables were ticked
+at each merge. The one failure was a rules-table cell saying a rule was tested on one path only
+after the last phase had added tests for the others: a judgement the check cannot make. Three
+sessions is a small sample, so this does not show a change in the drift rate. Before the run we
+replayed the checks, with no model calls, on the saved 2.6.4 test folders: they report the drift
+the judge found in 3 of the 4 failing sessions.
 
 ### Added
 - **`/keel check` reports three more kinds of drift:**
