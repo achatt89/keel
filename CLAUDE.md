@@ -54,7 +54,7 @@ keel documents projects using the templates in references/templates/. The docume
 ## Current status
 Docs site cutover (no plugin version): `site/` (React, TLA DS from GitHub Packages) deploys to keel.thelogicatelier.com via `.github/workflows/pages.yml`; old `docs/index.html` single page retired.
 
-v2.6.7 — bug fix, doc sync enforced: `.keel/doc-sync-gate.mjs` blocks code with no doc sync after it (doc-sync commit, or CHANGELOG [on-branch] + status rows) at Stop (keel-gates.mjs), git pre-merge-commit into trunk and pre-push to trunk; only exemption a `Keel-No-Doc-Sync: <reason>` trailer (refused for feat, empty/placeholder, dependency/build/deploy/schema files); upgrade installs it every time (--install), /keel check gate-missing. Self-tests green. Founder rule 27 Nov. On branch feat/keel-2.6.7.
+v2.6.7 — bug fix, doc sync enforced: `.keel/doc-sync-gate.mjs` blocks code with no doc sync after it (doc-sync commit, or CHANGELOG [on-branch] + status rows) at Stop (keel-gates.mjs), git pre-merge-commit into trunk and pre-push to trunk; only exemption a `Keel-No-Doc-Sync: <reason>` trailer (refused for feat, empty/placeholder, dependency/build/deploy/schema files); upgrade installs it every time (--install), /keel check gate-missing. Self-tests green. Founder rule 27 Nov. Merged to main locally; tag keel--v2.6.7 not pushed yet (needs founder OK).
 
 v2.6.6 (internal) — release notes only: 2.6.5 entry gives the measured result in place of "Not measured"; userVersion stays 2.6.5. Founder OK 22 Nov (measured run + 2.6.x release path). Merged to main.
 

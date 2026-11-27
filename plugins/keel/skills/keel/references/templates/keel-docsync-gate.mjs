@@ -71,7 +71,7 @@ export function evaluate(cwd, range) {
   if (last < 0) return { ok: true, checked: commits.length, msg: `doc-sync gate: ok — no code commit in ${range}`, exempt }
   const after = commits.slice(last)
   const synced = after.some(c => /^docs(\([^)]*\))?:\s*sync\b/i.test(c.subject) && c.files.some(f => /\.md$/i.test(f)))
-  const tagged = after.some(c => c.files.includes('CHANGELOG.md') && /^\+(?!\+).*\[on-branch\]/m.test(git(['show', '--format=', c.sha, '--', 'CHANGELOG.md'], cwd) || ''))
+  const tagged = after.some(c => c.files.includes('CHANGELOG.md') && /^\+[-*] .*\[on-branch\]/m.test(git(['show', '--format=', c.sha, '--', 'CHANGELOG.md'], cwd) || ''))
   const status = after.some(c => c.files.some(f => STATUS.test(f)))
   if (synced || (tagged && status)) return { ok: true, checked: commits.length, msg: `doc-sync gate: ok — ${synced ? 'doc-sync commit' : 'CHANGELOG [on-branch] + status rows'} after the last code commit ${commits[last].sha.slice(0, 7)}`, exempt }
   const refused = commits.filter(c => c.refused).map(c => `  ${c.sha.slice(0, 7)} exemption refused: ${c.refused}`)
@@ -169,6 +169,11 @@ function selfTest() {
   r = gate(); ok(r.status === 1 && /no status row/.test(r.stdout), 'CHANGELOG [on-branch] without status rows blocks: ' + r.stdout)
   commit('docs: plan row', { 'docs/IMPLEMENTATION_PLAN.md': '# Plan\n| y | on-branch |\n' })
   ok(gate().status === 0, 'CHANGELOG [on-branch] + status row passes')
+  commit('fix: y2', { 'src/y2.js': '1\n' })
+  commit('docs: prose', { 'CHANGELOG.md': '# Changelog\n\nLines are tagged [on-branch] until merged.\n## [Unreleased]\n- y fixed [merged abc]\n', 'AGENTS.md': '# A\nstatus 0\n' })
+  r = gate(); ok(r.status === 1 && /no CHANGELOG/.test(r.stdout), 'prose that mentions [on-branch] is not a CHANGELOG entry: ' + r.stdout)
+  commit('docs: entry', { 'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n- y2 fixed [on-branch]\n' })
+  ok(gate().status === 0, 'a CHANGELOG list item tagged [on-branch] counts')
   commit('refactor: rename z\n\nKeel-No-Doc-Sync:', { 'src/z.js': '1\n' })
   r = gate(); ok(r.status === 1 && /reason is empty/.test(r.stdout), 'empty exemption refused: ' + r.stdout)
   commit('refactor: rename w\n\nKeel-No-Doc-Sync: n/a', { 'src/w.js': '1\n' })
@@ -205,7 +210,7 @@ function selfTest() {
   ok(sh(['push', '-q', 'origin', 'main']).status === 0, 'push after doc sync')
   writeFileSync(join(d, sh(['rev-parse', '--git-path', 'hooks']).stdout.trim(), 'pre-push'), '#!/bin/sh\necho other tool\n')
   ok(gate(['--install']).status === 1 && gate(['--status']).status === 1, "another tool's hook is never overwritten; status reports it")
-  console.log('doc-sync gate self-test: ok (26 checks)')
+  console.log('doc-sync gate self-test: ok (28 checks)')
   process.exit(0)
 }
 
