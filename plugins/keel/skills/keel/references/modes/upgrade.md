@@ -39,6 +39,18 @@ CLAUDE.md *or* AGENTS.md with keel-standard headings. If not detected, respond:
    (whatever `keelVersion` says, even 1.x or 2.0 with no copy yet) and use it for every size and
    link measurement below. It is read-only until `--split` / `--move-out` is called. Copy
    `references/templates/keel-check.mjs` to `.keel/check.mjs` verbatim too (read-only, always).
+   **Doc-sync gate (2.6.7, every upgrade, every project in git — not an offer: doc sync after every
+   change is a founder rule):** copy `references/templates/keel-docsync-gate.mjs` to
+   `.keel/doc-sync-gate.mjs` and `references/templates/keel-gates-hook.mjs` to
+   `.claude/hooks/keel-gates.mjs` verbatim; merge the `Stop` entry from
+   `references/templates/hooks-settings.json` into `.claude/settings.json` if no Stop entry already
+   runs `keel-gates.mjs` (never overwrite the file); then run `node .keel/doc-sync-gate.mjs --install`
+   (writes the git `pre-merge-commit` and `pre-push` hooks; refreshes ours; never overwrites another
+   tool's hook — when it prints a line to add by hand, show it to the user and add it only on their
+   OK). Confirm with `node .keel/doc-sync-gate.mjs --status` and `node .keel/check.mjs` (no
+   `gate-missing`). Then run `node .keel/doc-sync-gate.mjs` once: if the current branch already has
+   code with no doc sync, say so in the upgrade report — the next doc sync clears it. Commit the
+   copied files as `chore: keel doc-sync gate` (git hooks live in `.git/`, not in the commit).
    **Keystone headroom:** before adding any keystone text this release brings (a workflow step
    line, a pointer), compare its byte cost with `AGENTS.md`'s headroom in the checker output. If it
    does not fit, propose in U3 which whole `## ` section to move out first

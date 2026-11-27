@@ -3,6 +3,39 @@
 All notable changes to Keel are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [2.6.7] — 2026-11-27
+<!-- headline: Doc sync after every change is now enforced, not only asked for. -->
+
+Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step
+5), but nothing checked it, and the Stop hook only checked split-document links. Work could be
+merged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk
+and no doc sync came after the last code change: when Claude stops, when a branch is merged into
+the trunk, and when the trunk is pushed. A change that truly needs no document update can say so
+in one commit line with a reason; that line stays in git history. `/keel upgrade` installs the
+gate and `/keel check` reports when it is missing.
+
+### Fixed
+- **Doc sync was documented but not enforced.** The gate passes only when, after the last code
+  commit, there is a doc-sync commit (`docs: sync — …`, changing a document) or a CHANGELOG line
+  tagged `[on-branch]` together with a status-row change (AGENTS.md, CLAUDE.md or the plan).
+  It runs in the Stop hook (`keel-gates.mjs`), the git `pre-merge-commit` hook (merges into the
+  trunk) and the git `pre-push` hook (pushes to the trunk). An empty `docs: sync` commit does not count.
+- **The only exemption is stated and auditable:** a `Keel-No-Doc-Sync: <reason>` trailer on the
+  code commit. It is refused for a `feat` commit, an empty or placeholder reason (under 20
+  characters), and a commit that touches dependency, build, deploy, schema or migration files,
+  since those always change a record document. `git log --grep '^Keel-No-Doc-Sync:'` lists every one.
+- **`/keel check` reports `gate-missing`** (in a git repository) when the gate script, the Stop hook
+  that calls it, its `.claude/settings.json` entry, or either git hook is absent.
+
+### Upgrading
+`/keel upgrade` installs the gate on every upgrade, without asking: it copies
+`.keel/doc-sync-gate.mjs` and the Stop hook, adds the Stop entry to `.claude/settings.json` if it
+is missing, and runs `node .keel/doc-sync-gate.mjs --install` for the git hooks. Another tool's git
+hook is never overwritten; you are shown the one line to add. If your current branch already holds
+code with no doc sync, the upgrade report says so and the next doc sync clears it.
+`git --no-verify` still skips git hooks; the Stop hook still applies, and CI can run
+`node .keel/doc-sync-gate.mjs --base origin/main`.
+
 ## [2.6.6] — 2026-11-22
 <!-- audience: internal -->
 

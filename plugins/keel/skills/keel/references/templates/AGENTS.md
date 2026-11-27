@@ -88,7 +88,7 @@ without path loading open the file whose `paths:` match).
 3. **Tests ship with the code;** security and isolation behaviour is proven by a test.
 4. **Done per change:** {{DOD_GATES}}.
 5. **Doc sync before the completing commit:** inline when only status lines change, else delegate to doc-sync ({{DOC_SYNC_OWNER}}; `doc-sync.js`, ≤3 rounds, then deferred items).
-6. **Merge** only with gates green and the doc-sync commit present; **deploy** per `{{DEPLOYMENT}}`, which alone writes deploy state.
+6. **Merge** only with gates green and the doc-sync commit present (`.keel/doc-sync-gate.mjs` blocks Stop, merge and push otherwise; the only exemption is a `Keel-No-Doc-Sync: <reason>` trailer); **deploy** per `{{DEPLOYMENT}}`, which alone writes deploy state.
 7. **Decisions → `docs/adr/` before merge** (no addenda; open questions in `docs/adr/README.md`).
 8. **Claims carry evidence:** no `✅` without a level (`code-read` < … < `prod-live`) and an artefact.
 9. **Review before done:** security reviewer ({{SECURITY_REVIEWER}}) on every code-changing diff, design reviewer ({{DESIGN_REVIEWER}}) for UI; high/critical or P0/P1 means not done.
