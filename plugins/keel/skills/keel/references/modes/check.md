@@ -17,8 +17,9 @@ still match the code", or any equivalent phrasing in a keel project.
    (id or status that disagrees with the file), area rules (`.claude/rules/` without `paths:`, or
    citing an ADR/NFR that does not exist), ✅ phases with open
    gates or missing evidence, artefact and deliverable paths, non-✅ phases with no workflow
-   script, and runtime dependencies (package.json, requirements.txt, go.mod, Cargo.toml) that no
-   record doc names. Exit 0 = clean, 1 = findings.
+   script, runtime dependencies (package.json, requirements.txt, go.mod, Cargo.toml) that no
+   record doc names, and (in a git repo) a doc-sync gate that is not wired (`gate-missing`: the
+   gate script, the Stop hook or its settings entry, or the git hooks; fixed by `/keel upgrade`). Exit 0 = clean, 1 = findings.
 2. **Clean → reply with its first line and stop.** Do not read any doc.
 3. **Findings → read only the cited lines** (file:line), and for each finding say in one line
    whether it is real drift or a false positive, and which mode fixes it: doc-sync on the next

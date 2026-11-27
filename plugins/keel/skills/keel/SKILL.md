@@ -12,8 +12,8 @@ description: >
   phases"); "keel version" ("is my keel up to date"); "keel check" ("check my docs for drift");
   "keel answer" / "keel merge" (team answers).
 metadata:
-  version: 2.6.6
-  userVersion: 2.6.5
+  version: 2.6.7
+  userVersion: 2.6.7
 license: MIT
 ---
 
@@ -147,7 +147,8 @@ Load these as needed; you do not need all of them in context at once.
 | `references/templates/keel-check.mjs` | Read-only drift check (`.keel/check.mjs`) run by `/keel check` |
 | `references/templates/keel-evidence-prune.mjs` | Evidence retention for review runs |
 | `references/templates/keel-update-check.mjs` | The opt-in SessionStart update-check hook |
-| `references/templates/keel-gates-hook.mjs` | The Stop hook that runs the size + link check (every project) |
+| `references/templates/keel-gates-hook.mjs` | The Stop hook that runs the size + link check and the doc-sync gate (every project) |
+| `references/templates/keel-docsync-gate.mjs` | Doc-sync gate (`.keel/doc-sync-gate.mjs`): blocks code with no doc sync at Stop, merge and push to trunk; `--install` writes the git hooks |
 | `references/templates/keel-meta.json` | Writing or migrating `.keel/meta.json` (budgets, docFormat, adrLayout) |
 | `references/keel-upgrade-guide.md` | Running Phase U2 — the upgrade audit checklist, format-1 detection, the addenda classifier |
 | `references/keel-archive-guide.md` | Running Phase X2/X4 (and doc-sync's auto-archive) — what's archivable and how to move it |

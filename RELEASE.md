@@ -1,8 +1,8 @@
-# keel 2.6.5 — 2026-11-19
+# keel 2.6.7 — 2026-11-27
 
-`/keel check` and doc sync now cover the three places where documents still fell behind the code in our 2.6.4 test: the AGENTS.md rules table, the docs index, and the plan's deliverable checkboxes. A rules-table row that still says "Not built yet: Phase 1" after Phase 1 merged, a docs index line that calls a built decision record "reserved", and an unticked deliverable whose files exist are now reported, and doc sync re-reads those rows, plus every open deferred item, against the code. Only working documents and the check change; no record document is shortened and no document type is removed.
+Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step 5), but nothing checked it, and the Stop hook only checked split-document links. Work could be merged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk and no doc sync came after the last code change: when Claude stops, when a branch is merged into the trunk, and when the trunk is pushed. A change that truly needs no document update can say so in one commit line with a reason; that line stays in git history. `/keel upgrade` installs the gate and `/keel check` reports when it is missing.
 
-> Installing today gives keel 2.6.6: the later internal release 2.6.6 change nothing you use.
+> Also includes internal release 2.6.6 (no user-facing changes; see CHANGELOG.md).
 
 **Install:**
 
@@ -20,46 +20,37 @@
 
 Restart Claude Code after installing or updating, then run /keel upgrade in an existing keel project.
 
-`/keel check` and doc sync now cover the three places where documents still fell behind the code
-in our 2.6.4 test: the AGENTS.md rules table, the docs index, and the plan's deliverable
-checkboxes. A rules-table row that still says "Not built yet: Phase 1" after Phase 1 merged, a
-docs index line that calls a built decision record "reserved", and an unticked deliverable whose
-files exist are now reported, and doc sync re-reads those rows, plus every open deferred item,
-against the code. Only working documents and the check change; no record document is shortened
-and no document type is removed.
+Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step
+5), but nothing checked it, and the Stop hook only checked split-document links. Work could be
+merged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk
+and no doc sync came after the last code change: when Claude stops, when a branch is merged into
+the trunk, and when the trunk is pushed. A change that truly needs no document update can say so
+in one commit line with a reason; that line stays in git history. `/keel upgrade` installs the
+gate and `/keel check` reports when it is missing.
 
-**Measured (22 Nov): our bar is not met.** In one test run of three build sessions (USD 5.79), the
-documents fell behind the code in 1 of 3 sessions; our bar is at most 1 in 9. The three kinds of
-drift this release checks for did not appear: no rules-table row said "not built" for a built
-phase, no docs index line called a built decision record "reserved", and deliverables were ticked
-at each merge. The one failure was a rules-table cell saying a rule was tested on one path only
-after the last phase had added tests for the others: a judgement the check cannot make. Three
-sessions is a small sample, so this does not show a change in the drift rate. Before the run we
-replayed the checks, with no model calls, on the saved 2.6.4 test folders: they report the drift
-the judge found in 3 of the 4 failing sessions.
-
-### Added
-- **`/keel check` reports three more kinds of drift:**
-  - `adr-status-stale` now also reads table rows in `AGENTS.md` and `CLAUDE.md`, such as the
-    hard-invariants Gap cell, when a row says *not built* for a phase it names and the plan shows that phase built;
-  - `adr-mention-stale`: a line in `README.md`, `docs/README.md`, `AGENTS.md` or `CLAUDE.md` that calls a
-    decision record *reserved* or *proposed* while its file says Accepted or Built;
-  - `deliverable-unticked`: in a ✅ or merged phase, a `- [ ]` deliverable whose files all exist.
-
-### Changed
-- **Doc sync re-reads keystone and plan rows against the code**: each hard-invariants "Enforced by"
-  and "Gap" cell, every open Deferred items row, merged-phase deliverables, and the index lines that
-  name decision records or phases. Cells are updated to what the code and tests show; no rule,
-  row or deferred item is deleted.
-- **The phase merge step ticks deliverables whose files exist**; one not done stays unticked with
-  what is missing and becomes a deferred item.
+### Fixed
+- **Doc sync was documented but not enforced.** The gate passes only when, after the last code
+  commit, there is a doc-sync commit (`docs: sync — …`, changing a document) or a CHANGELOG line
+  tagged `[on-branch]` together with a status-row change (AGENTS.md, CLAUDE.md or the plan).
+  It runs in the Stop hook (`keel-gates.mjs`), the git `pre-merge-commit` hook (merges into the
+  trunk) and the git `pre-push` hook (pushes to the trunk). An empty `docs: sync` commit does not count.
+- **The only exemption is stated and auditable:** a `Keel-No-Doc-Sync: <reason>` trailer on the
+  code commit. It is refused for a `feat` commit, an empty or placeholder reason (under 20
+  characters), and a commit that touches dependency, build, deploy, schema or migration files,
+  since those always change a record document. `git log --grep '^Keel-No-Doc-Sync:'` lists every one.
+- **`/keel check` reports `gate-missing`** (in a git repository) when the gate script, the Stop hook
+  that calls it, its `.claude/settings.json` entry, or either git hook is absent.
 
 ### Upgrading
-`/keel upgrade` reinstalls `.keel/check.mjs`, lists the new findings for information and replaces
-`doc-sync.js`; it proposes the merge-step line for unfinished phase scripts. The next doc sync
-fixes the findings. Nothing is applied without your approval.
+`/keel upgrade` installs the gate on every upgrade, without asking: it copies
+`.keel/doc-sync-gate.mjs` and the Stop hook, adds the Stop entry to `.claude/settings.json` if it
+is missing, and runs `node .keel/doc-sync-gate.mjs --install` for the git hooks. Another tool's git
+hook is never overwritten; you are shown the one line to add. If your current branch already holds
+code with no doc sync, the upgrade report says so and the next doc sync clears it.
+`git --no-verify` still skips git hooks; the Stop hook still applies, and CI can run
+`node .keel/doc-sync-gate.mjs --base origin/main`.
 
 ---
 
-Tag: [keel--v2.6.5](https://github.com/achatt89/keel/tree/keel--v2.6.5) · [compare with 2.6.5](https://github.com/achatt89/keel/compare/keel--v2.6.4...keel--v2.6.5) · full history: [CHANGELOG.md](CHANGELOG.md) · machine-readable: [release.json](release.json)
+Tag: [keel--v2.6.7](https://github.com/achatt89/keel/tree/keel--v2.6.7) · [compare with 2.6.6](https://github.com/achatt89/keel/compare/keel--v2.6.6...keel--v2.6.7) · full history: [CHANGELOG.md](CHANGELOG.md) · machine-readable: [release.json](release.json)
 <!-- generated by scripts/release.mjs from CHANGELOG.md — do not edit -->

@@ -3,19 +3,19 @@
   "schemaVersion": 1,
   "name": "keel",
   "repository": "https://github.com/achatt89/keel",
-  "version": "2.6.6",
-  "latest": "2.6.5",
-  "date": "2026-11-19",
-  "headline": "The drift check reads the keystone, the docs index and the plan's checkboxes.",
-  "summary": "`/keel check` and doc sync now cover the three places where documents still fell behind the code in our 2.6.4 test: the AGENTS.md rules table, the docs index, and the plan's deliverable checkboxes. A rules-table row that still says \"Not built yet: Phase 1\" after Phase 1 merged, a docs index line that calls a built decision record \"reserved\", and an unticked deliverable whose files exist are now reported, and doc sync re-reads those rows, plus every open deferred item, against the code. Only working documents and the check change; no record document is shortened and no document type is removed.",
+  "version": "2.6.7",
+  "latest": "2.6.7",
+  "date": "2026-11-27",
+  "headline": "Doc sync after every change is now enforced, not only asked for.",
+  "summary": "Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step 5), but nothing checked it, and the Stop hook only checked split-document links. Work could be merged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk and no doc sync came after the last code change: when Claude stops, when a branch is merged into the trunk, and when the trunk is pushed. A change that truly needs no document update can say so in one commit line with a reason; that line stays in git history. `/keel upgrade` installs the gate and `/keel check` reports when it is missing.",
   "highlights": [
-    "/keel check reports three more kinds of drift",
-    "Doc sync re-reads keystone and plan rows against the code",
-    "The phase merge step ticks deliverables whose files exist"
+    "Doc sync was documented but not enforced",
+    "The only exemption is stated and auditable",
+    "/keel check reports gate-missing"
   ],
-  "tag": "keel--v2.6.5",
-  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.5",
-  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.4...keel--v2.6.5",
+  "tag": "keel--v2.6.7",
+  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.7",
+  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.6...keel--v2.6.7",
   "install": {
     "commands": [
       "/plugin marketplace add achatt89/keel",
@@ -72,6 +72,22 @@
     "node": ">=18, for the .keel/*.mjs helper scripts keel installs in a project"
   },
   "versions": [
+    {
+      "version": "2.6.7",
+      "date": "2026-11-27",
+      "audience": "user",
+      "headline": "Doc sync after every change is now enforced, not only asked for.",
+      "summary": "Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step 5), but nothing checked it, and the Stop hook only checked split-document links. Work could be merged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk and no doc sync came after the last code change: when Claude stops, when a branch is merged into the trunk, and when the trunk is pushed. A change that truly needs no document update can say so in one commit line with a reason; that line stays in git history. `/keel upgrade` installs the gate and `/keel check` reports when it is missing.",
+      "highlights": [
+        "Doc sync was documented but not enforced",
+        "The only exemption is stated and auditable",
+        "/keel check reports gate-missing"
+      ],
+      "notes": "Bug fix: keel told agents to sync the documents before every completing commit (AGENTS.md step\n5), but nothing checked it, and the Stop hook only checked split-document links. Work could be\nmerged with no doc sync. Now `.keel/doc-sync-gate.mjs` blocks when code changed since the trunk\nand no doc sync came after the last code change: when Claude stops, when a branch is merged into\nthe trunk, and when the trunk is pushed. A change that truly needs no document update can say so\nin one commit line with a reason; that line stays in git history. `/keel upgrade` installs the\ngate and `/keel check` reports when it is missing.\n\n### Fixed\n- **Doc sync was documented but not enforced.** The gate passes only when, after the last code\n  commit, there is a doc-sync commit (`docs: sync — …`, changing a document) or a CHANGELOG line\n  tagged `[on-branch]` together with a status-row change (AGENTS.md, CLAUDE.md or the plan).\n  It runs in the Stop hook (`keel-gates.mjs`), the git `pre-merge-commit` hook (merges into the\n  trunk) and the git `pre-push` hook (pushes to the trunk). An empty `docs: sync` commit does not count.\n- **The only exemption is stated and auditable:** a `Keel-No-Doc-Sync: <reason>` trailer on the\n  code commit. It is refused for a `feat` commit, an empty or placeholder reason (under 20\n  characters), and a commit that touches dependency, build, deploy, schema or migration files,\n  since those always change a record document. `git log --grep '^Keel-No-Doc-Sync:'` lists every one.\n- **`/keel check` reports `gate-missing`** (in a git repository) when the gate script, the Stop hook\n  that calls it, its `.claude/settings.json` entry, or either git hook is absent.\n\n### Upgrading\n`/keel upgrade` installs the gate on every upgrade, without asking: it copies\n`.keel/doc-sync-gate.mjs` and the Stop hook, adds the Stop entry to `.claude/settings.json` if it\nis missing, and runs `node .keel/doc-sync-gate.mjs --install` for the git hooks. Another tool's git\nhook is never overwritten; you are shown the one line to add. If your current branch already holds\ncode with no doc sync, the upgrade report says so and the next doc sync clears it.\n`git --no-verify` still skips git hooks; the Stop hook still applies, and CI can run\n`node .keel/doc-sync-gate.mjs --base origin/main`.",
+      "tag": "keel--v2.6.7",
+      "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.7",
+      "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.6...keel--v2.6.7"
+    },
     {
       "version": "2.6.6",
       "date": "2026-11-22",

@@ -358,6 +358,11 @@ Check:
   findings as information; the next doc sync fixes them (cells and checkboxes updated, no row removed).
   `doc-sync.js` (Step 7 re-reads the hard-invariants table, open Deferred items rows and merged-phase
   deliverables) is replaced verbatim; propose the Merge-stage deliverable line for non-✅ phase scripts.
+- [ ] Doc-sync gate installed (2.6.7; `.keel/check.mjs` reports `gate-missing`) → applied on every upgrade
+  (U1 step 0), not optional: doc sync after every change is a founder rule. Copies `.keel/doc-sync-gate.mjs`
+  and `.claude/hooks/keel-gates.mjs`, merges the Stop entry, runs `node .keel/doc-sync-gate.mjs --install`
+  for the git `pre-merge-commit` / `pre-push` hooks. Another tool's git hook is never overwritten: the line
+  to add is shown to the user. A branch already holding unsynced code is reported; the next doc sync clears it.
 - [ ] `change-template.js` present → MISSING_FEATURE (Important) if absent
 - [ ] `.keel/evidence/` exists → MISSING_FEATURE (Important) if absent
 - [ ] At least one `phase-N-*.js` for each non-✅ phase in IMPLEMENTATION_PLAN → MISSING_FEATURE (Important)

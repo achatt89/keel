@@ -17,6 +17,8 @@
 //   missing-type     (2.6.1+ projects) a catalog document type with neither a file nor a stub (see TYPES)
 //   stub-triggered   a stub (<!-- keel:stub trigger=… -->) whose trigger the repo now shows: write the full document
 //   rules-missing    an ADR whose header names paths, cited by no .claude/rules/*.md
+//   gate-missing     (git repos) the doc-sync gate is not wired: .keel/doc-sync-gate.mjs, the keel-gates Stop hook that
+//                    calls it, its .claude/settings.json entry, or the git pre-merge-commit / pre-push hooks (--install)
 //   stack-undocumented  a runtime dependency (package.json dependencies, requirements.txt, go.mod, Cargo.toml)
 //                    named in no record doc (ARCHITECTURE, HLD, LLD, ENGINEERING_DESIGN, NFR, ADRs, AGENTS.md)
 // Scanned: .claude/rules/**.md, AGENTS.md, CLAUDE.md, root CHANGELOG/COMMANDS/RUNBOOK.md, docs/**.md. Archives (ARCHIVE in the
@@ -24,6 +26,7 @@
 // and HTML comments are skipped, as is anything holding {{.
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync, mkdirSync, mkdtempSync } from 'fs'
 import { join, posix } from 'path'
+import { spawnSync } from 'child_process'
 import { tmpdir } from 'os'
 
 const { dirname, basename, normalize } = posix
@@ -104,6 +107,19 @@ export function check(root) {
   let links = 0
 
   for (const f of REQUIRED) if (!exists(f)) add('missing-file', f, 0, 'expected in every keel project')
+
+  // The doc-sync gate (2.6.7): blocks at Stop, merge to trunk and push to trunk when code has no doc sync after it.
+  if (exists('.git')) {
+    const fix = 'run /keel upgrade (or: node .keel/doc-sync-gate.mjs --install)'
+    if (!exists('.keel/doc-sync-gate.mjs')) add('gate-missing', '.keel/doc-sync-gate.mjs', 0, `doc sync is not enforced: ${fix}`)
+    if (!exists('.claude/hooks/keel-gates.mjs') || !read('.claude/hooks/keel-gates.mjs').includes('doc-sync-gate')) add('gate-missing', '.claude/hooks/keel-gates.mjs', 0, `the Stop hook does not run the doc-sync gate: ${fix}`)
+    if (!['.claude/settings.json', '.claude/settings.local.json'].some(f => exists(f) && read(f).includes('keel-gates.mjs'))) add('gate-missing', '.claude/settings.json', 0, `no Stop entry runs node .claude/hooks/keel-gates.mjs: ${fix}`)
+    const dir = spawnSync('git', ['rev-parse', '--git-path', 'hooks'], { cwd: root, encoding: 'utf8' }).stdout?.trim()
+    if (dir) for (const h of ['pre-merge-commit', 'pre-push']) {
+      const p = dir.startsWith('/') ? join(dir, h) : join(root, dir, h)
+      if (!existsSync(p) || !readFileSync(p, 'utf8').includes('keel:doc-sync-gate')) add('gate-missing', `${dir}/${h}`, 0, `git ${h} hook does not run the doc-sync gate: ${fix}`)
+    }
+  }
 
   // Dead links.
   for (const [f, text] of texts) {
@@ -494,7 +510,17 @@ if (process.argv.includes('--self-test')) {
     /adr-mention-stale docs\/README\.md:5 calls ADR-007 reserved but .* says accepted/, /deliverable-unticked docs\/IMPLEMENTATION_PLAN\.md:\d+ Phase 0 is done and `tests\/rules\.test\.js`, `\.claude\/workflows` exist/]
   for (const re of vWant) assert(vBad.some(f => re.test(`${f.kind} ${f.file}:${f.line} ${f.msg}`)), `expected ${re}\n${vBad.map(f => `${f.kind} ${f.file}:${f.line} ${f.msg}`).join('\n')}`)
   assert(vBad.length === vWant.length, `expected ${vWant.length} 2.6.5 findings, got ${vBad.length}\n${vBad.map(f => `${f.kind} ${f.file}:${f.line} ${f.msg}`).join('\n')}`)
-  console.log(`keel check self-test: ok (clean fixtures clean; ${want.length + tWant.length + sWant.length + dWant.length + lWant.length + vWant.length} planted drifts each reported once)`)
+  // 2.6.7: gate-missing in a git repo with nothing wired; clean once wired.
+  const gDir = mk({ ...clean }), env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }
+  spawnSync('git', ['init', '-q'], { cwd: gDir, env })
+  const gBad = check(gDir).findings.filter(f => f.kind === 'gate-missing')
+  assert(gBad.length === 5, `expected 5 gate-missing findings, got ${gBad.length}\n${gBad.map(f => `${f.file} ${f.msg}`).join('\n')}`)
+  mkdirSync(join(gDir, '.claude/hooks'), { recursive: true })
+  writeFileSync(join(gDir, '.keel/doc-sync-gate.mjs'), '// keel:doc-sync-gate\n'); writeFileSync(join(gDir, '.claude/hooks/keel-gates.mjs'), "run('.keel/doc-sync-gate.mjs')\n")
+  writeFileSync(join(gDir, '.claude/settings.json'), '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node .claude/hooks/keel-gates.mjs"}]}]}}\n')
+  for (const h of ['pre-merge-commit', 'pre-push']) writeFileSync(join(gDir, '.git/hooks', h), '#!/bin/sh\n# keel:doc-sync-gate\n')
+  assert(!check(gDir).findings.some(f => f.kind === 'gate-missing'), 'a wired gate is not gate-missing')
+  console.log(`keel check self-test: ok (clean fixtures clean; ${want.length + tWant.length + sWant.length + dWant.length + lWant.length + vWant.length + gBad.length} planted drifts each reported once)`)
   process.exit(0)
 }
 

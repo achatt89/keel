@@ -367,7 +367,12 @@ mandatory build loop — worktrees, doc-sync, merge — so the builder never has
    (verbatim; `/keel check` runs it). Copy `references/templates/keel-gates-hook.mjs` to
    `.claude/hooks/keel-gates.mjs` (verbatim) and merge the
    `Stop` entry from `references/templates/hooks-settings.json` into `.claude/settings.json` (every
-   project): it runs the size + link check when Claude stops and blocks once on a LINK ERROR. Its
+   project): it runs the size + link check when Claude stops and blocks once on a LINK ERROR, and
+   the doc-sync gate. Copy `references/templates/keel-docsync-gate.mjs` to `.keel/doc-sync-gate.mjs`
+   (verbatim) and, after the first commit, run `node .keel/doc-sync-gate.mjs --install` (git
+   `pre-merge-commit` + `pre-push` hooks): code with no doc sync after it is blocked at Stop, at a
+   merge to trunk and at a push to trunk; the only exemption is a `Keel-No-Doc-Sync: <reason>`
+   commit trailer (conventions "Doc-sync gate"). doc-sync.js's
    Sync stage is proportional: status-only work is synced inline in one pass; otherwise the
    doc-sync loop (delegate → review Report → ≤3 feedback rounds → commit). Set up the
    `doc-sync` role owner per "Role owners" (always — every project has docs to sync).

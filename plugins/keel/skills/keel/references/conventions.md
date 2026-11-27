@@ -151,6 +151,23 @@ Phases are numbered `N`, inserted as `N.1`, split as `N.1/N.2`. A Change is neve
 phase for bookkeeping reasons; a phase is never demoted to a Change to skip its gates.
 Every K deferred rows or N phases (project-set), a **closeout phase** clears the deferred table.
 
+## Doc-sync gate
+
+Doc sync after every change is enforced, not only asked for. `.keel/doc-sync-gate.mjs` checks the
+commits since the trunk (on trunk: since the upstream; at a merge: the branch brought in; at a push:
+the pushed trunk commits). When any commit changed code (a file outside `*.md`, `docs/`, `.keel/`,
+`.claude/`), the commits from the last code commit onward must hold a doc-sync commit (subject
+`docs: sync — …`, changing a `.md` file) or a CHANGELOG line tagged `[on-branch]` plus a status-row
+change (AGENTS.md, CLAUDE.md or IMPLEMENTATION_PLAN). Otherwise it blocks: the Stop hook
+(`keel-gates.mjs`), git `pre-merge-commit` into trunk and git `pre-push` to trunk.
+
+The only exemption is a trailer on the code commit, kept in history:
+`Keel-No-Doc-Sync: <why no status, ADR, deferred, CHANGELOG, DESIGN or COMMANDS row changes>`.
+It is refused for a `feat` commit, an empty or placeholder reason (under 20 characters), and a
+commit touching dependency, build, deploy, schema or migration files. Audit:
+`git log --grep '^Keel-No-Doc-Sync:'`. `git --no-verify` skips git hooks; the Stop hook and
+`/keel check` (`gate-missing`) still apply, and CI can run `node .keel/doc-sync-gate.mjs --base origin/main`.
+
 ## Parallel-work ID rules
 
 Parallel worktrees + sequentially allocated IDs = collisions at Integrate. Therefore:
