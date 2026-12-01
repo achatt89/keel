@@ -194,6 +194,12 @@ check for every absent doc. Produce a structured gap list.
    Delegation text goes to `.claude/workflows/README.md`); name doc-sync in CLAUDE.md "Review roles". Never touch a full-time agent's own
    definition without saying so; give the user the text instead if you can't edit it.
 
+   **Absent founder (keel 2.6.9)** — any 2.x project: propose adding the IMPLEMENTATION_PLAN
+   standing rules "Who accepts a decision", "Merge review" (ask: agents or founder; default
+   agents) and the "Human gates" table (built from the Open decisions with a founder or legal
+   decider), and the Merge stage's step 2b to each unstarted phase script. A RUNBOOK stub on a
+   system that runs anything gets its four "Until then" lines. Apply on approval.
+
    **Phase scripts in waves (keel 2.6.8)** — any 2.x project: replace `.claude/workflows/doc-sync.js`
    and `change-template.js` verbatim. For each phase script whose phase has not started (no
    `phase-N-<slug>` branch, Status ⬜), propose regenerating it from `phase-template.js`: its

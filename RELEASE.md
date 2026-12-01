@@ -1,6 +1,6 @@
-# keel 2.6.8 — 2026-12-01
+# keel 2.6.9 — 2026-12-01
 
-Bug fix, from an independent study run (cortextOS v2 brief, keel 2.6.7). Three defects in the phase workflow template, all fixed in the template so every new phase script gets them: tasks that depend on each other no longer start at the same time, a decision (ADR) number reserved for a phase is used as reserved instead of being recomputed, and an apostrophe in a phase goal no longer breaks the script. `/keel check` now reports a workflow script that does not parse.
+From the same independent study as 2.6.8: the judge marked down a generated suite because it had no rule for accepting proposed decisions while the founder is away, phases merged to `main` with no recorded review, a goal the founder stated was ranked "Should", and the runbook stub held nothing an operator could act on. Each fix is one small template change.
 
 **Install:**
 
@@ -18,42 +18,31 @@ Bug fix, from an independent study run (cortextOS v2 brief, keel 2.6.7). Three d
 
 Restart Claude Code after installing or updating, then run /keel upgrade in an existing keel project.
 
-Bug fix, from an independent study run (cortextOS v2 brief, keel 2.6.7). Three defects in the
-phase workflow template, all fixed in the template so every new phase script gets them: tasks
-that depend on each other no longer start at the same time, a decision (ADR) number reserved
-for a phase is used as reserved instead of being recomputed, and an apostrophe in a phase goal no
-longer breaks the script. `/keel check` now reports a workflow script that does not parse.
+From the same independent study as 2.6.8: the judge marked down a generated suite because it
+had no rule for accepting proposed decisions while the founder is away, phases merged to `main`
+with no recorded review, a goal the founder stated was ranked "Should", and the runbook stub
+held nothing an operator could act on. Each fix is one small template change.
 
-### Fixed
-- **Dependent tasks ran in parallel.** The phase template started every task of a phase at once,
-  so a task could build on code another task had not written yet. Tasks now sit in waves: one
-  wave's tasks run in parallel, and each wave is merged into the phase branch before the next
-  starts. Generation puts a task that needs another's output in a later wave; when unsure, one
-  task per wave.
-- **Reserved ADR numbers drifted.** The plan fixed the reserved numbers, but the script's Setup
-  step worked out "the next free number" again at run time, so one unplanned decision shifted
-  every later reservation (the study renumbered 7 reserved IDs across 12 files). Each reserved
-  entry now carries its number (`"ADR-014 email-provider"`) and Setup uses it as given. An
-  unplanned ADR takes 1 + the highest number found anywhere, reserved rows included.
-- **An apostrophe broke the script.** The goal text sat in single quotes, so "the founder's
-  loop" was a syntax error. Strings are now double-quoted, generation runs `node --check` on
-  every script, and `/keel check` reports `workflow-syntax`.
-- **Unclear placeholders.** `{{today}}` and `{{TBD}}` sat inside run-time prompts next to
-  generation placeholders. Rule now: every `{{…}}` is filled at generation, every `<…>` by the
-  agent at run time; `/keel check` reports a `{{…}}` left in a 2.6.8 script (`workflow-placeholder`).
-- **Scripts pointed at files a project does not have.** Phase, change and doc-sync scripts told
-  the agent to copy `references/templates/…` shapes, which exist only inside the keel plugin.
-  They now copy the shape of the project's own oldest ADR file.
-- **Doc sync could miss new files.** Its `git add` listed `AGENTS.md`, `CLAUDE.md` and
-  `CHANGELOG.md` together; one missing path made git add none of them. Each path is now added
-  only if it exists.
+### Changed
+- **Decisions follow their decider.** New standing rule "Who accepts a decision": a decision
+  whose deciders are engineering only is accepted by the task that builds it; a founder or legal
+  decision is never closed by an agent, which builds the stated safe default and stops only at
+  the human gate that decision names. The plan template gains a **Human gates** table: what
+  opens each gate, who opens it, and what the agent builds until then.
+- **Every phase merge names its review.** New interview question and standing rule "Merge
+  review": `agents` (default) merges only when the security review (and design review for UI)
+  shows no high or critical finding, and the merge commit carries `Reviewed-by:` lines with the
+  report paths; `founder` stops before the merge with a review packet.
+- **Stated goals stay Must.** A goal the founder names is `Must` in the BRD unless the founder
+  ranks it lower; a tight timeline moves it to a later phase instead.
+- **Runbook stubs are usable.** A RUNBOOK stub for a system that runs anything keeps four lines:
+  stop everything, reset local state, what happens when a gate or spend limit trips, who decides.
 
 ### Upgrading
-`/keel upgrade` replaces `doc-sync.js` and `change-template.js` and proposes regenerating the
-scripts of phases that have not started (tasks grouped into waves, reserved numbers written in).
-Started and finished phases keep their scripts.
+`/keel upgrade` proposes the two standing rules, the Human gates table and the merge-review step
+for phases that have not started, and the four runbook lines. Nothing is applied without approval.
 
 ---
 
-Tag: [keel--v2.6.8](https://github.com/achatt89/keel/tree/keel--v2.6.8) · [compare with 2.6.7](https://github.com/achatt89/keel/compare/keel--v2.6.7...keel--v2.6.8) · full history: [CHANGELOG.md](CHANGELOG.md) · machine-readable: [release.json](release.json)
+Tag: [keel--v2.6.9](https://github.com/achatt89/keel/tree/keel--v2.6.9) · [compare with 2.6.8](https://github.com/achatt89/keel/compare/keel--v2.6.8...keel--v2.6.9) · full history: [CHANGELOG.md](CHANGELOG.md) · machine-readable: [release.json](release.json)
 <!-- generated by scripts/release.mjs from CHANGELOG.md — do not edit -->

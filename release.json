@@ -3,22 +3,20 @@
   "schemaVersion": 1,
   "name": "keel",
   "repository": "https://github.com/achatt89/keel",
-  "version": "2.6.8",
-  "latest": "2.6.8",
+  "version": "2.6.9",
+  "latest": "2.6.9",
   "date": "2026-12-01",
-  "headline": "Phase scripts run dependent tasks in order and keep reserved decision numbers fixed.",
-  "summary": "Bug fix, from an independent study run (cortextOS v2 brief, keel 2.6.7). Three defects in the phase workflow template, all fixed in the template so every new phase script gets them: tasks that depend on each other no longer start at the same time, a decision (ADR) number reserved for a phase is used as reserved instead of being recomputed, and an apostrophe in a phase goal no longer breaks the script. `/keel check` now reports a workflow script that does not parse.",
+  "headline": "Plans say who decides and who reviews while the founder is away.",
+  "summary": "From the same independent study as 2.6.8: the judge marked down a generated suite because it had no rule for accepting proposed decisions while the founder is away, phases merged to `main` with no recorded review, a goal the founder stated was ranked \"Should\", and the runbook stub held nothing an operator could act on. Each fix is one small template change.",
   "highlights": [
-    "Dependent tasks ran in parallel",
-    "Reserved ADR numbers drifted",
-    "An apostrophe broke the script",
-    "Unclear placeholders",
-    "Scripts pointed at files a project does not have",
-    "Doc sync could miss new files"
+    "Decisions follow their decider",
+    "Every phase merge names its review",
+    "Stated goals stay Must",
+    "Runbook stubs are usable"
   ],
-  "tag": "keel--v2.6.8",
-  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.8",
-  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.7...keel--v2.6.8",
+  "tag": "keel--v2.6.9",
+  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.9",
+  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.8...keel--v2.6.9",
   "install": {
     "commands": [
       "/plugin marketplace add achatt89/keel",
@@ -75,6 +73,23 @@
     "node": ">=18, for the .keel/*.mjs helper scripts keel installs in a project"
   },
   "versions": [
+    {
+      "version": "2.6.9",
+      "date": "2026-12-01",
+      "audience": "user",
+      "headline": "Plans say who decides and who reviews while the founder is away.",
+      "summary": "From the same independent study as 2.6.8: the judge marked down a generated suite because it had no rule for accepting proposed decisions while the founder is away, phases merged to `main` with no recorded review, a goal the founder stated was ranked \"Should\", and the runbook stub held nothing an operator could act on. Each fix is one small template change.",
+      "highlights": [
+        "Decisions follow their decider",
+        "Every phase merge names its review",
+        "Stated goals stay Must",
+        "Runbook stubs are usable"
+      ],
+      "notes": "From the same independent study as 2.6.8: the judge marked down a generated suite because it\nhad no rule for accepting proposed decisions while the founder is away, phases merged to `main`\nwith no recorded review, a goal the founder stated was ranked \"Should\", and the runbook stub\nheld nothing an operator could act on. Each fix is one small template change.\n\n### Changed\n- **Decisions follow their decider.** New standing rule \"Who accepts a decision\": a decision\n  whose deciders are engineering only is accepted by the task that builds it; a founder or legal\n  decision is never closed by an agent, which builds the stated safe default and stops only at\n  the human gate that decision names. The plan template gains a **Human gates** table: what\n  opens each gate, who opens it, and what the agent builds until then.\n- **Every phase merge names its review.** New interview question and standing rule \"Merge\n  review\": `agents` (default) merges only when the security review (and design review for UI)\n  shows no high or critical finding, and the merge commit carries `Reviewed-by:` lines with the\n  report paths; `founder` stops before the merge with a review packet.\n- **Stated goals stay Must.** A goal the founder names is `Must` in the BRD unless the founder\n  ranks it lower; a tight timeline moves it to a later phase instead.\n- **Runbook stubs are usable.** A RUNBOOK stub for a system that runs anything keeps four lines:\n  stop everything, reset local state, what happens when a gate or spend limit trips, who decides.\n\n### Upgrading\n`/keel upgrade` proposes the two standing rules, the Human gates table and the merge-review step\nfor phases that have not started, and the four runbook lines. Nothing is applied without approval.",
+      "tag": "keel--v2.6.9",
+      "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.9",
+      "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.8...keel--v2.6.9"
+    },
     {
       "version": "2.6.8",
       "date": "2026-12-01",
