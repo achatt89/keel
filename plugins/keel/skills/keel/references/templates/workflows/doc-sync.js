@@ -68,11 +68,10 @@ const SYNC_RULES = `
 
   Step 4 — Decisions (docs/adr/, per-file; legacy single docs/ADR.md → same rules, append there):
   - Any decision made during this work ("we chose X over Y because Z") → a table-form ADR
-    (references/templates/adr shape): next free number = max across docs/adr/ADR-*.md and
-    docs/ADR.md headings + 1. One Y-statement Decision row; Options table; Consequences table
+    (the shape of the oldest docs/adr/ADR-*.md): next free number = 1 + the highest ADR number in docs/adr/ file names, docs/ADR.md headings and every docs/adr/README.md row (Reserved rows included, so a number reserved for a later phase is never taken). One Y-statement Decision row; Options table; Consequences table
     with a "Build deviation" row. If it needs more than one Decision row, it is two ADRs.
   - Reserved/Proposed stubs this work filled → Status "Accepted → Built (<sha>)" in
-    docs/adr/README.md. Stubs still Proposed or holding {{TBD}} → Status "UNCLASSIFIED (review)".
+    docs/adr/README.md. Stubs still Proposed or holding TBD → Status "UNCLASSIFIED (review)".
     Never auto-accept, never invent, never delete.
   - Decision NOT made (needs founder / legal) → docs/adr/README.md Open decisions table, one row
     per QUESTION with Locations and a Decider tag (founder | engineering | legal). Never invent
@@ -280,7 +279,7 @@ await agent(`
     - Any LINK ERROR → fix the link (add the Parts row, or the "> Part of" line); never delete a
       part. Re-run until no LINK ERROR. Do not commit with a LINK ERROR.
   Commit:
-    git add -A docs AGENTS.md CLAUDE.md CHANGELOG.md 2>/dev/null; git add -u
+    for p in docs AGENTS.md CLAUDE.md CHANGELOG.md; do [ -e "$p" ] && git add -A -- "$p"; done; git add -u
     git commit -m "docs: sync — <what> | <n> ADRs | <n> deferred | evidence: <level>"
   Report the commit sha, files updated, and any deferred doc gaps.
 `, { label: 'doc-sync-commit' })
@@ -354,8 +353,8 @@ if (toArchive.length) {
     unresolved [NEEDS DECISION].
 
     Steps:
-    1. Read ${b.file} and docs/PHASE_ARCHIVE.md (create from references/templates/PHASE_ARCHIVE.md
-       if missing). Pick the eligible items, oldest first, until the projected size is under
+    1. Read ${b.file} and docs/PHASE_ARCHIVE.md (create it with a
+       "# Phase archive" heading if missing). Pick the eligible items, oldest first, until the projected size is under
        ${b.budget} bytes. Do not archive more than needed.
     2. Apply the relocations exactly as the archive guide's before/after shapes describe.
     3. Re-check: wc -c < ${b.file}

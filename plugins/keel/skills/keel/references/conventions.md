@@ -175,8 +175,9 @@ Parallel worktrees + sequentially allocated IDs = collisions at Integrate. There
 - **Migrations** are timestamp-named (`20260909T1530_<slug>.sql` or the tool's equivalent),
   never `0013_`.
 - **ADR IDs are reserved at phase scope** by the phase script (stub files committed on the phase
-  branch before tasks fan out). A task that needs an unplanned ADR takes the next free number
-  **at Integrate**, not in its worktree.
+  branch before tasks fan out), at the number fixed when the phase was scoped; Setup never
+  recomputes it. A task that needs an unplanned ADR takes the next free number **at Integrate**,
+  not in its worktree, and "next free" counts every reserved number too.
 - **One file per ADR** (`docs/adr/ADR-xxx-<slug>.md`) so two ADRs never conflict in one file.
 - Any registry with a uniqueness rule (tags, slugs, route names) gets a uniqueness test that runs
   at Integrate, not only in each worktree.

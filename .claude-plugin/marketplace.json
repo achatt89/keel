@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "Keel — lay the foundational documentation suite for a greenfield software project through a guided, multi-persona interview.",
-    "version": "2.6.7"
+    "version": "2.6.8"
   },
   "plugins": [
     {
       "name": "keel",
       "source": "./plugins/keel",
-      "description": "Interview the founder about a new project idea, then generate every foundational doc type, each as deep as the project needs (CLAUDE.md, BRD, PRD, ARCHITECTURE, LLD, ADR, NFR, and more) ready to build from with Claude Code. Then keeps building on them: /keel phase new, /keel change, /keel closeout, /keel upgrade (incl. 1.x → 2.0 format migration), /keel archive, /keel version, /keel check. v2.6.7: doc sync after every change is enforced: code with no doc sync is blocked at Stop, merge and push, with one stated, auditable exemption.",
-      "version": "2.6.7",
+      "description": "Interview the founder about a new project idea, then generate every foundational doc type, each as deep as the project needs (CLAUDE.md, BRD, PRD, ARCHITECTURE, LLD, ADR, NFR, and more) ready to build from with Claude Code. Then keeps building on them: /keel phase new, /keel change, /keel closeout, /keel upgrade (incl. 1.x → 2.0 format migration), /keel archive, /keel version, /keel check. v2.6.8: phase scripts run dependent tasks in order (waves), keep reserved decision numbers fixed, and survive an apostrophe; /keel check flags a broken script.",
+      "version": "2.6.8",
       "author": { "name": "Abhijit Chatterjee" },
       "keywords": [
         "documentation",

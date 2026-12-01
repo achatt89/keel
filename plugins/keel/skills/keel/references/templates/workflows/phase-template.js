@@ -1,5 +1,8 @@
 // Keel phase workflow template (doc format 2)
 // Copy this file to .claude/workflows/phase-N-<slug>.js and fill in the {{PLACEHOLDERS}}.
+// Fill-in rules: every {{…}} is filled at generation and none may remain; every <…> is filled by
+// the agent at run time and stays as written. Strings are double-quoted: escape " and \ inside
+// them (an apostrophe is safe). Check the result with node --check before committing it.
 // Run: claude --workflow .claude/workflows/phase-N-<slug>.js
 // Or invoke via the Workflow tool in a Claude Code session.
 //
@@ -8,12 +11,12 @@
 // (.keel/evidence/phase-N.json) and never re-runs them. Merge flips deploy state to [merged].
 
 export const meta = {
-  name: 'phase-{{N}}-{{SLUG}}',
-  description: 'Phase {{N}}: {{PHASE_NAME}} — {{PHASE_GOAL_ONE_SENTENCE}}',
+  name: "phase-{{N}}-{{SLUG}}",
+  description: "Phase {{N}}: {{PHASE_NAME}}: {{PHASE_GOAL_ONE_SENTENCE}}",
   phases: [
     { title: 'Setup', detail: 'Create/checkout phase-{{N}}-{{SLUG}} off main; reserve ADR IDs' },
-    { title: 'Build', detail: '{{TASKS_SUMMARY — comma-separated list of parallel tasks}}' },
-    { title: 'Integrate', detail: 'Merge each task branch into phase-{{N}}-{{SLUG}}; renumber pending ADRs' },
+    { title: 'Build', detail: "{{TASKS_SUMMARY: the tasks, wave by wave}}" },
+    { title: 'Integrate', detail: 'Merge each wave into phase-{{N}}-{{SLUG}} before the next starts; number pending ADRs' },
     { title: 'Verify', detail: 'Run every exit gate once; write .keel/evidence/phase-{{N}}.json' },
     { title: 'Doc Sync', detail: 'doc-sync.js: delegate to doc-sync role, review report (≤3 rounds), commit; budget, archive, prune' },
     { title: 'Merge', detail: 'Merge phase-{{N}}-{{SLUG}} into main; flip deploy state to [merged]' },
@@ -23,8 +26,11 @@ export const meta = {
 // ── PHASE {{N}}: {{PHASE_NAME}} ─────────────────────────────────────────────
 //
 // Replace each {{TASK_N}} with the actual scope items from IMPLEMENTATION_PLAN Phase {{N}}.
-// Each task becomes one worktree agent. Keep tasks independent (different files/modules).
-// If tasks are not divisible, run them sequentially inside a single agent instead.
+// Each task becomes one worktree agent. Tasks are grouped in WAVES: the tasks of one wave run in
+// parallel and must be independent (different files/modules, neither needs the other's code);
+// a task that needs another task's output goes in a later wave. Each wave is merged into the
+// phase branch before the next wave starts, so later waves build on it. When unsure, give each
+// task its own wave (fully sequential): slower, never wrong.
 //
 // Branch structure: one phase branch (phase-{{N}}-{{SLUG}}) is the integration point for
 // every task in this phase. Task worktrees branch off it, merge back into it, and only the
@@ -37,11 +43,13 @@ export const meta = {
 // sequential (0013_…); (3) any other sequential registry the project has (seed ids, tags) gets a
 // uniqueness test that Integrate runs.
 
-// Decisions this phase's IMPLEMENTATION_PLAN scope block names. One reserved ADR per entry.
-// Setup allocates the numbers; tasks write into the stubs. Leave empty ([]) if the scope names none.
+// Decisions this phase's IMPLEMENTATION_PLAN scope block names, with the numbers already reserved
+// for them ("ADRs reserved at scope" line and docs/adr/README.md index). One entry per ADR:
+// "ADR-NNN <slug>". The number is fixed here at generation; Setup never recomputes it, so an
+// unplanned ADR landing earlier can never shift it. Leave empty ([]) if the scope names none.
 const RESERVED_ADRS = [
-  '{{adr-slug-1 — e.g. "email-provider"}}',
-  '{{adr-slug-2}}',
+  "{{ADR-NNN slug, e.g. ADR-014 email-provider}}",
+  "{{ADR-NNN slug}}",
 ]
 
 phase('Setup')
@@ -58,15 +66,15 @@ await agent(`
   3. Confirm: git branch --show-current  (must print phase-{{N}}-{{SLUG}})
 
   Reserve ADR IDs (skip if ${JSON.stringify(RESERVED_ADRS)} is empty or every stub already exists — resuming):
-  4. Find the highest existing ADR number across BOTH layouts:
-       ls docs/adr/ADR-*.md 2>/dev/null | sed -E 's/.*ADR-([0-9]+).*/\\1/' | sort -n | tail -1
-       grep -oE '^## ADR-[0-9]+' docs/ADR.md 2>/dev/null | sed -E 's/.*ADR-//' | sort -n | tail -1
-     Take the max of the two (0 if neither exists). Next = max + 1.
-  5. For each slug in ${JSON.stringify(RESERVED_ADRS)}, in order, create
-       docs/adr/ADR-<NNN>-<slug>.md   (NNN zero-padded to 3 digits)
-     from references/templates/adr/ADR-NNN-slug.md's shape with: title "ADR-NNN — <slug, humanised>",
-     Status row = "Proposed (reserved for Phase {{N}}, {{today}})", every other cell "{{TBD — filled by the task that decides this}}".
-     Add a row to docs/adr/README.md's index for each, Status "Proposed".
+  4. Each entry is "ADR-NNN <slug>" and its number is FIXED: use it exactly, never compute a new
+     one. If docs/adr/ADR-NNN-*.md already exists for a different slug, STOP and report the clash
+     (the reservation was broken elsewhere); do not renumber anything.
+  5. For each entry whose file does not exist yet, create docs/adr/ADR-NNN-<slug>.md in the shape
+     of the oldest docs/adr/ADR-*.md (same header fields, headings and table rows, cells emptied)
+     with: title "ADR-NNN — <slug, humanised>", Status row = "Proposed (reserved for Phase {{N}},
+     <today>)", every other cell "TBD (filled by the task that decides this)".
+     Its docs/adr/README.md index row (Reserved at scope) becomes Status "Proposed"; add the row
+     if it is missing.
   6. Commit: git add docs/adr && git commit -m "docs: reserve ADR-<first>..<last> for phase {{N}}"
   7. Report the mapping slug → ADR-NNN (tasks are told this in their prompt via the Build step).
 
@@ -74,16 +82,18 @@ await agent(`
   checked out, and the phase's decision slots are numbered before any worktree branches from it.
 `, { label: 'phase-branch-setup' })
 
-phase('Build')
-
-const TASKS = [
-  '{{TASK_1 — e.g. "Implement auth module per LLD.md §3.1 — login, session, role checks"}}',
-  '{{TASK_2 — e.g. "Add user profile API endpoints per LLD.md §3.2"}}',
-  '{{TASK_3 — e.g. "Build the core UI screen per DESIGN.md §6.1 — run /impeccable shape first"}}',
-  // Add or remove tasks. One task = one worktree. Tasks must not write to the same files.
+const WAVES = [
+  // Wave 1: tasks nothing else in this phase depends on (often the scaffold).
+  ["{{TASK_1, e.g. Scaffold the service per LLD.md §2}}"],
+  // Wave 2: tasks that need wave 1 merged, independent of each other.
+  [
+    "{{TASK_2, e.g. Implement auth module per LLD.md §3.1: login, session, role checks}}",
+    "{{TASK_3, e.g. Build the core UI screen per DESIGN.md §6.1: run /impeccable shape first}}",
+  ],
+  // Add or remove waves and tasks. One task = one worktree. Tasks in one wave never write the same files.
 ]
 
-const buildResults = await parallel(TASKS.map((task, i) => () => agent(`
+const buildTask = (task, label) => agent(`
   You are working in a git worktree of <project root>.
   Reference these docs before starting: IMPLEMENTATION_PLAN.md Phase {{N}}, ARCHITECTURE.md, LLD.md.
   Non-negotiables (ENGINEERING_DESIGN.md) apply unconditionally.
@@ -105,8 +115,8 @@ const buildResults = await parallel(TASKS.map((task, i) => () => agent(`
     sequential number. If the project's migration tool insists on sequence numbers, say so in
     your report — Integrate will renumber, but do not pick a number yourself.
   - ADRs: Setup reserved docs/adr/ADR-NNN-<slug>.md stubs for this phase (see its report / git log
-    on phase-{{N}}-{{SLUG}}). Write your decision INTO the matching stub (fill every {{TBD}} cell,
-    flip Status to "Accepted ({{today}})"). Do not create a new ADR number. If you must record a
+    on phase-{{N}}-{{SLUG}}). Write your decision INTO the matching stub (fill every TBD cell,
+    flip Status to "Accepted (<today>)"). Do not create a new ADR number. If you must record a
     decision that has no reserved stub, create docs/adr/ADR-{{N}}-pending-<slug>.md (literally the
     word "pending", no number) — Integrate assigns the number.
   - Decisions you did NOT get to make (needs founder/legal input): leave the stub "Proposed" and
@@ -155,26 +165,24 @@ const buildResults = await parallel(TASKS.map((task, i) => () => agent(`
      Verify will re-run suites; you are not the last word on "done".
 
   Do NOT merge or push from here — the Integrate step merges your branch into phase-{{N}}-{{SLUG}}.
-`, { isolation: 'worktree', label: `task-${i + 1}` })))
+`, { isolation: 'worktree', label })
 
-phase('Integrate')
-
-const taskBranches = buildResults
-  .filter(Boolean)
-  .map(r => {
-    if (!r) return null
-    if (typeof r === 'string') return r.match(/worktree-[a-z0-9-]+/)?.[0] || null
-    return r.branch || null
-  })
+const branchesOf = results => results
+  .map(r => !r ? null : typeof r === 'string' ? r.match(/worktree-[a-z0-9-]+/)?.[0] || null : r.branch || null)
   .filter(Boolean)
 
-log('Integrating into phase-{{N}}-{{SLUG}}: ' + (taskBranches.length ? taskBranches.join(', ') : 'checking git worktree list'))
-
-await agent(`
+for (const [w, wave] of WAVES.entries()) {
+  phase('Build')
+  const results = await parallel(wave.map((task, i) => () => buildTask(task, `wave-${w + 1}-task-${i + 1}`)))
+  const branches = branchesOf(results)
+  phase('Integrate')
+  log(`Integrating wave ${w + 1} into phase-{{N}}-{{SLUG}}: ` + (branches.length ? branches.join(', ') : 'checking git worktree list'))
+  await agent(`
   Working directory: <project root>
 
-  Merge every Phase {{N}} task branch into the phase-{{N}}-{{SLUG}} integration branch. This is
-  NOT the final merge to main — main is untouched until the Merge step, after doc-sync.
+  Merge wave ${w + 1} of Phase {{N}} (${branches.join(', ') || 'every task worktree branch'}) into the
+  phase-{{N}}-{{SLUG}} integration branch, so the next wave branches from code that includes it.
+  This is NOT the final merge to main — main is untouched until the Merge step, after doc-sync.
 
   1. Checkout the integration branch: git checkout phase-{{N}}-{{SLUG}}
   2. List active worktrees: git worktree list
@@ -184,9 +192,12 @@ await agent(`
   4. Remove each task worktree: git worktree remove <path> --force
   5. Delete merged task branches: git branch -d <branch>
   6. ID collision sweep (after all merges):
-     - Pending ADRs: for each docs/adr/ADR-{{N}}-pending-*.md, assign the next free number
-       (max existing + 1, same lookup as Setup), git mv it to ADR-NNN-<slug>.md, fix its title
-       and add its index row. Commit "docs: number pending ADRs from phase {{N}}".
+     - Pending ADRs: for each docs/adr/ADR-{{N}}-pending-*.md, assign the next free number, git mv
+       it to ADR-NNN-<slug>.md, fix its title and add its index row. Commit "docs: number pending
+       ADRs from phase {{N}}". Next free = 1 + the highest ADR number found anywhere, reserved
+       rows included, so a reserved number is never taken:
+         { ls docs/adr/ 2>/dev/null; grep -ohE 'ADR-[0-9]+' docs/adr/README.md docs/ADR.md docs/IMPLEMENTATION_PLAN.md 2>/dev/null; } \\
+           | grep -oE 'ADR-[0-9]+' | sed 's/ADR-//' | sort -n | tail -1
      - Migrations: if two migration files share a sequence prefix (project uses sequential
        numbering despite the rule), renumber the later-merged one and commit
        "fix(phase-{{N}}): renumber migration <old> -> <new> — collision". Say in the report
@@ -195,7 +206,8 @@ await agent(`
   7. Confirm: git log --oneline -8
 
   Report: branches integrated, worktrees removed, any conflicts and how resolved, any IDs renumbered.
-`, { label: 'integrate' })
+`, { label: `integrate-wave-${w + 1}` })
+}
 
 phase('Verify')
 

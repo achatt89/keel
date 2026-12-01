@@ -19,6 +19,8 @@
 //   rules-missing    an ADR whose header names paths, cited by no .claude/rules/*.md
 //   gate-missing     (git repos) the doc-sync gate is not wired: .keel/doc-sync-gate.mjs, the keel-gates Stop hook that
 //                    calls it, its .claude/settings.json entry, or the git pre-merge-commit / pre-push hooks (--install)
+//   workflow-syntax  a .claude/workflows/*.js that does not parse (node --check), e.g. an unescaped quote in a filled string
+//   workflow-placeholder  (2.6.8+ projects) a .claude/workflows/*.js still holding a {{…}} generation placeholder
 //   stack-undocumented  a runtime dependency (package.json dependencies, requirements.txt, go.mod, Cargo.toml)
 //                    named in no record doc (ARCHITECTURE, HLD, LLD, ENGINEERING_DESIGN, NFR, ADRs, AGENTS.md)
 // Scanned: .claude/rules/**.md, AGENTS.md, CLAUDE.md, root CHANGELOG/COMMANDS/RUNBOOK.md, docs/**.md. Archives (ARCHIVE in the
@@ -358,6 +360,17 @@ export function check(root) {
       add('rules-missing', file, 4, `header names paths ${paths.trim()} but no .claude/rules/*.md cites ${basename(file).match(/ADR-\d+/i)[0]}`)
   }
 
+  // Workflow scripts (2.6.8): a generated script must parse, and from 2.6.8 carries no {{…}} left from generation.
+  const flows = existsSync(join(root, '.claude/workflows')) ? readdirSync(join(root, '.claude/workflows')).filter(f => f.endsWith('.js')).map(f => `.claude/workflows/${f}`) : []
+  for (const f of flows) {
+    const r = spawnSync(process.execPath, ['--check', join(root, f)], { encoding: 'utf8' })
+    if (r.status !== 0) add('workflow-syntax', f, Number(r.stderr.match(/:(\d+)\n/)?.[1] ?? 0), `does not parse: ${r.stderr.match(/SyntaxError[^\n]*/)?.[0] ?? 'node --check failed'}`)
+    if (/^\d+\.\d+\.\d+/.test(ver) && atLeast(ver, '2.6.8')) {
+      const text = read(f), i = text.indexOf('{{')
+      if (i >= 0) add('workflow-placeholder', f, lineOf(text, i), `generation placeholder left: ${text.slice(i, text.indexOf('}}', i) + 2).slice(0, 60)}`)
+    }
+  }
+
   return { findings, scanned: { docs: docs.length, links, adrs: adrFiles.size, rules: rules.length, phases: status.size, deps: deps.length } }
 }
 
@@ -510,6 +523,12 @@ if (process.argv.includes('--self-test')) {
     /adr-mention-stale docs\/README\.md:5 calls ADR-007 reserved but .* says accepted/, /deliverable-unticked docs\/IMPLEMENTATION_PLAN\.md:\d+ Phase 0 is done and `tests\/rules\.test\.js`, `\.claude\/workflows` exist/]
   for (const re of vWant) assert(vBad.some(f => re.test(`${f.kind} ${f.file}:${f.line} ${f.msg}`)), `expected ${re}\n${vBad.map(f => `${f.kind} ${f.file}:${f.line} ${f.msg}`).join('\n')}`)
   assert(vBad.length === vWant.length, `expected ${vWant.length} 2.6.5 findings, got ${vBad.length}\n${vBad.map(f => `${f.kind} ${f.file}:${f.line} ${f.msg}`).join('\n')}`)
+  // 2.6.8: an unescaped apostrophe breaks a workflow script; a 2.6.8 project may not keep {{…}} in one.
+  const wOk = '"use strict"\nexport const meta = { description: "Phase 1: the founder\'s loop" }\nawait agent(`at <today>`)\n'
+  const wBad = "export const meta = { description: 'Phase 1: the founder's loop' }\n"
+  const w8 = check(mk({ ...clean, '.keel/meta.json': '{"keelVersion":"2.6.8"}', '.claude/workflows/phase-1-a.js': wOk, '.claude/workflows/phase-2-b.js': wBad, '.claude/workflows/phase-3-c.js': 'const x = "{{TASK_1}}"\n' })).findings.filter(f => f.kind.startsWith('workflow-'))
+  assert(w8.length === 2 && w8.some(f => f.kind === 'workflow-syntax' && /phase-2-b/.test(f.file)) && w8.some(f => f.kind === 'workflow-placeholder' && /phase-3-c\.js/.test(f.file) && f.line === 1), `workflow findings:\n${report({ findings: w8, scanned: {} })}`)
+  assert(!check(mk({ ...clean, '.keel/meta.json': '{"keelVersion":"2.6.7"}', '.claude/workflows/phase-3-c.js': 'const x = "{{today}}"\n' })).findings.some(f => f.kind.startsWith('workflow-')), 'a pre-2.6.8 project keeps {{today}} without a finding')
   // 2.6.7: gate-missing in a git repo with nothing wired; clean once wired.
   const gDir = mk({ ...clean }), env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }
   spawnSync('git', ['init', '-q'], { cwd: gDir, env })
@@ -520,7 +539,7 @@ if (process.argv.includes('--self-test')) {
   writeFileSync(join(gDir, '.claude/settings.json'), '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node .claude/hooks/keel-gates.mjs"}]}]}}\n')
   for (const h of ['pre-merge-commit', 'pre-push']) writeFileSync(join(gDir, '.git/hooks', h), '#!/bin/sh\n# keel:doc-sync-gate\n')
   assert(!check(gDir).findings.some(f => f.kind === 'gate-missing'), 'a wired gate is not gate-missing')
-  console.log(`keel check self-test: ok (clean fixtures clean; ${want.length + tWant.length + sWant.length + dWant.length + lWant.length + vWant.length + gBad.length} planted drifts each reported once)`)
+  console.log(`keel check self-test: ok (clean fixtures clean; ${want.length + tWant.length + sWant.length + dWant.length + lWant.length + vWant.length + w8.length + gBad.length} planted drifts each reported once)`)
   process.exit(0)
 }
 

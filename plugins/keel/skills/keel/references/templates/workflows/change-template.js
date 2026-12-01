@@ -10,7 +10,7 @@
 
 export const meta = {
   name: 'chg-{{SLUG}}',
-  description: 'Change: {{CHANGE_ONE_SENTENCE}}',
+  description: "Change: {{CHANGE_ONE_SENTENCE}}",
   phases: [
     { title: 'Setup', detail: 'Branch chg/{{SLUG}} off main; allocate CHG-NNN row' },
     { title: 'Build', detail: 'Single agent, /goal, tests with the code' },
@@ -31,7 +31,7 @@ const setup = await agent(`
   2. If chg/{{SLUG}} exists: git checkout chg/{{SLUG}}   else: git checkout -b chg/{{SLUG}} main
   3. Allocate CHG-NNN: in docs/IMPLEMENTATION_PLAN.md "## Changes" table (split docs: write to the file \`node .keel/doc-size.mjs --where docs/IMPLEMENTATION_PLAN.md "<section>"\` prints — never the index), highest existing
      CHG number + 1 (zero-padded, 3 digits; CHG-001 if the table is empty or missing — create the
-     table from references/templates/IMPLEMENTATION_PLAN.md's shape if missing). If a row for
+     table if missing, with the columns of the row below). If a row for
      chg/{{SLUG}} already exists (resuming), reuse its number.
      Add the row now so parallel changes cannot take the same number:
        | CHG-NNN | <date +%F> | chg/{{SLUG}} | {{CHANGE_ONE_SENTENCE}} | — | — | on \`chg/{{SLUG}}\` |
@@ -65,8 +65,7 @@ await agent(`
 
   ID rules: migrations are TIMESTAMP-prefixed (YYYYMMDDHHmmss_<slug>), never sequential. If this
   change involves a real decision ("we chose X over Y because Z"), create the ADR now at the next
-  free number (max across docs/adr/ADR-*.md and docs/ADR.md + 1) in table form
-  (references/templates/adr); a change on main has no reservation step, so allocate at creation
+  free number (1 + the highest ADR number in docs/adr/ file names, docs/ADR.md headings and every docs/adr/README.md row (Reserved rows included, so a number reserved for a later phase is never taken)) in the table form of the oldest docs/adr/ADR-*.md; a change on main has no reservation step, so allocate at creation
   and say so in your report. If the decision is not yours to make (founder / legal), add an Open
   decisions row with a Decider tag instead — never invent one.
 

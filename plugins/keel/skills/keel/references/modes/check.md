@@ -18,7 +18,8 @@ still match the code", or any equivalent phrasing in a keel project.
    citing an ADR/NFR that does not exist), ✅ phases with open
    gates or missing evidence, artefact and deliverable paths, non-✅ phases with no workflow
    script, runtime dependencies (package.json, requirements.txt, go.mod, Cargo.toml) that no
-   record doc names, and (in a git repo) a doc-sync gate that is not wired (`gate-missing`: the
+   record doc names, workflow scripts that do not parse (`workflow-syntax`) or still hold a `{{…}}`
+   generation placeholder (`workflow-placeholder`, 2.6.8+ projects), and (in a git repo) a doc-sync gate that is not wired (`gate-missing`: the
    gate script, the Stop hook or its settings entry, or the git hooks; fixed by `/keel upgrade`). Exit 0 = clean, 1 = findings.
 2. **Clean → reply with its first line and stop.** Do not read any doc.
 3. **Findings → read only the cited lines** (file:line), and for each finding say in one line
