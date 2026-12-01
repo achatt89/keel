@@ -119,9 +119,11 @@ const buildTask = (task, label) => agent(`
     flip Status to "Accepted (<today>)"). Do not create a new ADR number. If you must record a
     decision that has no reserved stub, create docs/adr/ADR-{{N}}-pending-<slug>.md (literally the
     word "pending", no number) — Integrate assigns the number.
-  - Decisions you did NOT get to make (needs founder/legal input): leave the stub "Proposed" and
-    add the question to docs/adr/README.md's Open decisions table with a Decider tag
-    (founder | engineering | legal). Never invent a decision to fill a stub.
+  - Who accepts (IMPLEMENTATION_PLAN "Who accepts a decision"): a stub whose Deciders are
+    engineering only is yours: fill it and flip it to Accepted. A founder or legal stub stays
+    "Proposed": build its stated safe default, keep or add its row in docs/adr/README.md's Open
+    decisions table with its Decider tag, and stop only at the Human gate that row names.
+    Never invent a decision to fill a stub.
   ── End ID rules ───────────────────────────────────────────────────────────
 
   ── If this task writes or edits a README or usage doc ─────────────────────
