@@ -311,7 +311,10 @@ await agent(`
        .keel/evidence/phase-{{N}}.json, the security and design report paths) and do not merge.
      - "agents" (or no rule): the evidence file's security entry must show 0 confirmed high or
        critical, and for UI 0 P0/P1; if not, STOP. If no security review ran, run the security owner on
-       git diff main...phase-{{N}}-{{SLUG}} now and apply the same rule.
+       git diff main...phase-{{N}}-{{SLUG}} now and apply the same rule. No security owner (the
+       security skill was declined): one subagent reviews that diff against the ENGINEERING_DESIGN
+       non-negotiables, the THREAT_MODEL mitigations and the AGENTS.md pre-PR checklist, writes
+       .keel/evidence/phase-{{N}}/security-review.md, and the same rule applies to its findings.
   3. Merge: git merge --no-ff phase-{{N}}-{{SLUG}} -m "merge(phase-{{N}}): {{PHASE_NAME}}" \\
        -m "Reviewed-by: security <report path>" [-m "Reviewed-by: design <report path>"]
   4. Flip state — mechanical text edits only, no re-wording:
