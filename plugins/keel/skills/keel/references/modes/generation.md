@@ -160,6 +160,10 @@ default to the current working directory). For each document:
   the real substance from the interview.
 - Apply the house style and conventions in `references/conventions.md` (IDs, status markers,
   cross-reference syntax, immutability rules).
+- **Priorities come from the founder.** A capability the founder names as a goal is `Must` in the
+  BRD unless the founder ranked it lower; a tight timeline moves it to a later phase, it does not
+  lower its priority. A priority Keel chose itself is marked in the Assumptions table like any
+  other default.
 - **Wire the cross-references as you go.** When BRD `REQ-xxx` is implemented by a PRD feature,
   link them. When an ADR settles a choice named in ARCHITECTURE, link it. Unlinked docs are half
   the value lost.
