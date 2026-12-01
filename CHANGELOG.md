@@ -26,9 +26,10 @@ longer breaks the script. `/keel check` now reports a workflow script that does 
 - **An apostrophe broke the script.** The goal text sat in single quotes, so "the founder's
   loop" was a syntax error. Strings are now double-quoted, generation runs `node --check` on
   every script, and `/keel check` reports `workflow-syntax`.
-- **Unclear placeholders.** `{{today}}` and `{{TBD}}` sat inside run-time prompts next to
-  generation placeholders. Rule now: every `{{…}}` is filled at generation, every `<…>` by the
-  agent at run time; `/keel check` reports a `{{…}}` left in a 2.6.8 script (`workflow-placeholder`).
+- **Unclear placeholders.** A today's-date and a to-be-decided placeholder sat inside run-time
+  prompts, written the same way as generation placeholders. Rule now: double-brace placeholders
+  are filled at generation, angle-bracket ones (`<today>`) by the agent at run time; `/keel check`
+  reports a double-brace placeholder left in a 2.6.8 script (`workflow-placeholder`).
 - **Scripts pointed at files a project does not have.** Phase, change and doc-sync scripts told
   the agent to copy `references/templates/…` shapes, which exist only inside the keel plugin.
   They now copy the shape of the project's own oldest ADR file.
