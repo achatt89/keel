@@ -306,7 +306,14 @@ await agent(`
      — a "docs: sync" commit must follow the last code commit (only auto-archive / prune
      commits may come after it), and
      .keel/evidence/phase-{{N}}.json must exist on the branch. If either is missing, STOP.
-  3. Merge: git merge --no-ff phase-{{N}}-{{SLUG}} -m "merge(phase-{{N}}): {{PHASE_NAME}}"
+  2b. Merge review (IMPLEMENTATION_PLAN Standing rules "Merge review"):
+     - "founder": STOP here. Report the review packet (git diff --stat main...phase-{{N}}-{{SLUG}},
+       .keel/evidence/phase-{{N}}.json, the security and design report paths) and do not merge.
+     - "agents" (or no rule): the evidence file's security entry must show 0 confirmed high or
+       critical, and for UI 0 P0/P1; if not, STOP. If no security review ran, run the security owner on
+       git diff main...phase-{{N}}-{{SLUG}} now and apply the same rule.
+  3. Merge: git merge --no-ff phase-{{N}}-{{SLUG}} -m "merge(phase-{{N}}): {{PHASE_NAME}}" \\
+       -m "Reviewed-by: security <report path>" [-m "Reviewed-by: design <report path>"]
   4. Flip state — mechanical text edits only, no re-wording:
      - CHANGELOG.md: every [Unreleased] line tagged [on-branch] that references Phase {{N}} →
        [merged <short sha of the merge commit>]
