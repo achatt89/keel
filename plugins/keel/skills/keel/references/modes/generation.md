@@ -383,11 +383,20 @@ mandatory build loop — worktrees, doc-sync, merge — so the builder never has
      summary) from the phase scope. `Setup`, `Integrate`, `Verify`, `Doc Sync`, and `Merge`
      entries are fixed — leave their `detail` text as-is. `Setup` reserves the phase's ADR
      numbers as `Proposed` stubs (so parallel worktrees never collide on `ADR-NNN`); fill
-     `{{RESERVED_ADRS}}` with the decisions the phase's scope block names. `Verify` runs the
+     `RESERVED_ADRS` with `"ADR-NNN <slug>"` for each decision the phase's scope block names,
+     using the number already reserved for it in the plan and the `docs/adr/README.md` index
+     (Setup uses that number as given and never recomputes it). `Verify` runs the
      suites once and writes `.keel/evidence/phase-N.json`; `Doc Sync` calls `doc-sync.js`, which
      cites that file to fill the exit-gate table; `Merge` flips the CHANGELOG line and phase-status deploy state to
      `[merged]` on `main`.
-   - Fill in the `TASKS` array with the scope items from that phase (each scope item = one task).
+   - Fill in the `WAVES` array with the scope items from that phase (each scope item = one task).
+     Tasks in one wave run in parallel, so they must not depend on each other or write the same
+     files; a task that needs another task's output (a scaffold, a schema, a module it calls) goes
+     in a later wave. When unsure, one task per wave.
+   - Fill-in rules: every `{{…}}` is filled now and none remains; every `<…>` (`<today>`,
+     `<project root>`) is left for the agent at run time. Strings are double-quoted: escape `"`
+     and `\`. Run `node --check` on every generated script before committing; `node .keel/check.mjs`
+     reports `workflow-syntax` and `workflow-placeholder` if one slips through.
    - For phases with UI work: the task prompt already includes the impeccable + modern-web-guidance
      instructions — leave them; they apply automatically when the task touches UI files.
    - Fill `{{GOAL_EXIT_STRATEGY_BLOCK}}` with the block matching the "Goal-directed task execution

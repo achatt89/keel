@@ -34,9 +34,9 @@ Or paste the path into the Workflow tool inside a Claude Code session.
 
 | Stage | Runs suites? | Writes | May write "prod-live"? |
 |---|---|---|---|
-| Setup | no | phase branch; reserved `docs/adr/ADR-NNN-<slug>.md` stubs (Proposed) | — |
-| Build (per worktree) | yes, for itself | code + tests; fills its reserved ADR stub | no |
-| Integrate | re-runs failing task tests only | merges; numbers `ADR-N-pending-*` stubs; renumbers colliding migrations | no |
+| Setup | no | phase branch; reserved `docs/adr/ADR-NNN-<slug>.md` stubs (Proposed), at the numbers fixed in the script | — |
+| Build (per worktree, one wave at a time) | yes, for itself | code + tests; fills its reserved ADR stub | no |
+| Integrate (after each wave) | re-runs failing task tests only | merges the wave into the phase branch; numbers `ADR-N-pending-*` stubs above every reserved number; renumbers colliding migrations | no |
 | **Verify** | **yes — once, for evidence** | `.keel/evidence/phase-N.json` (+ raw reports, browser transcripts) | **no** (`doc-size.mjs --evidence` rejects it) |
 | Doc Sync | **no — cites Verify** | exit-gate table, status table, ADR statuses, deferred, CHANGELOG `[on-branch]` | no |
 | Merge | no | merge commit; flips `[on-branch]` → `[merged <sha>]` | no |
@@ -53,6 +53,8 @@ seen to fail on broken code (`failSeen` in the record; conventions "Evidence lad
 - Never merge a task branch straight to trunk — task branches merge into the phase branch;
   only the phase branch (code + evidence + doc-sync commit) ever merges to trunk.
 - Never share a worktree between agents — one task, one worktree.
+- Tasks run in waves: one wave's tasks in parallel, each wave merged into the phase branch before
+  the next starts. A task that needs another's output is in a later wave.
 - Doc-sync cites `.keel/evidence/*.json`; it never re-runs suites and never trusts a Build
   agent's own "it passes". Every ✅ carries a level and an artefact.
 - Deploy state is written state-neutrally (`on \`branch\``) and flipped mechanically at merge —

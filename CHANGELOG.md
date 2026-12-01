@@ -3,6 +3,44 @@
 All notable changes to Keel are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [2.6.8] — 2026-12-01
+<!-- headline: Phase scripts run dependent tasks in order and keep reserved decision numbers fixed. -->
+
+Bug fix, from an independent study run (cortextOS v2 brief, keel 2.6.7). Three defects in the
+phase workflow template, all fixed in the template so every new phase script gets them: tasks
+that depend on each other no longer start at the same time, a decision (ADR) number reserved
+for a phase is used as reserved instead of being recomputed, and an apostrophe in a phase goal no
+longer breaks the script. `/keel check` now reports a workflow script that does not parse.
+
+### Fixed
+- **Dependent tasks ran in parallel.** The phase template started every task of a phase at once,
+  so a task could build on code another task had not written yet. Tasks now sit in waves: one
+  wave's tasks run in parallel, and each wave is merged into the phase branch before the next
+  starts. Generation puts a task that needs another's output in a later wave; when unsure, one
+  task per wave.
+- **Reserved ADR numbers drifted.** The plan fixed the reserved numbers, but the script's Setup
+  step worked out "the next free number" again at run time, so one unplanned decision shifted
+  every later reservation (the study renumbered 7 reserved IDs across 12 files). Each reserved
+  entry now carries its number (`"ADR-014 email-provider"`) and Setup uses it as given. An
+  unplanned ADR takes 1 + the highest number found anywhere, reserved rows included.
+- **An apostrophe broke the script.** The goal text sat in single quotes, so "the founder's
+  loop" was a syntax error. Strings are now double-quoted, generation runs `node --check` on
+  every script, and `/keel check` reports `workflow-syntax`.
+- **Unclear placeholders.** `{{today}}` and `{{TBD}}` sat inside run-time prompts next to
+  generation placeholders. Rule now: every `{{…}}` is filled at generation, every `<…>` by the
+  agent at run time; `/keel check` reports a `{{…}}` left in a 2.6.8 script (`workflow-placeholder`).
+- **Scripts pointed at files a project does not have.** Phase, change and doc-sync scripts told
+  the agent to copy `references/templates/…` shapes, which exist only inside the keel plugin.
+  They now copy the shape of the project's own oldest ADR file.
+- **Doc sync could miss new files.** Its `git add` listed `AGENTS.md`, `CLAUDE.md` and
+  `CHANGELOG.md` together; one missing path made git add none of them. Each path is now added
+  only if it exists.
+
+### Upgrading
+`/keel upgrade` replaces `doc-sync.js` and `change-template.js` and proposes regenerating the
+scripts of phases that have not started (tasks grouped into waves, reserved numbers written in).
+Started and finished phases keep their scripts.
+
 ## [2.6.7] — 2026-11-27
 <!-- headline: Doc sync after every change is now enforced, not only asked for. -->
 

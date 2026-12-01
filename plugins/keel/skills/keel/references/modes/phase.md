@@ -43,11 +43,13 @@ ritual. It scopes; it does not build (the generated script does that).
    `Proposed` (header `status: Proposed`, `paths` from the scope or `[]`), the Context filled from
    what is known, Options left for the build — and add the
    row to `docs/adr/README.md`'s index. Numbers are the next free ones across `docs/adr/` (and
-   legacy `ADR.md` if it still exists). This is what stops parallel worktrees colliding on
+   legacy `ADR.md` if it still exists) and every row of the `docs/adr/README.md` index, Reserved
+   rows included, so a number reserved for a later phase is never taken. This is what stops parallel worktrees colliding on
    `ADR-NNN`; the phase script's Setup step re-checks the reservation, it does not re-do it.
 5. **Generate the workflow script** `.claude/workflows/phase-N-<slug>.js` from
-   `references/templates/workflows/phase-template.js` exactly as generation Phase 3 does (TASKS
-   from the scope items, `{{RESERVED_ADRS}}` from step 4, `{{GOAL_EXIT_STRATEGY_BLOCK}}` from the
+   `references/templates/workflows/phase-template.js` exactly as generation Phase 3 does (WAVES
+   from the scope items, dependent tasks in later waves; `RESERVED_ADRS` as `"ADR-NNN <slug>"`
+   with the numbers step 4 reserved; `{{RESERVED_ADRS}}` from step 4, `{{GOAL_EXIT_STRATEGY_BLOCK}}` from the
    Standing rules' recorded choice). Add its row to the Workflow scripts table.
 6. **CHANGELOG line** under `[Unreleased]`: `- Phase N — <name> scoped [on-branch]`.
 7. **Commit** on a branch `docs/scope-phase-N-<slug>` off `main` — or off the branch carrying an

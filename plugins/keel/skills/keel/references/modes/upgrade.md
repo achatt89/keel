@@ -194,6 +194,14 @@ check for every absent doc. Produce a structured gap list.
    Delegation text goes to `.claude/workflows/README.md`); name doc-sync in CLAUDE.md "Review roles". Never touch a full-time agent's own
    definition without saying so; give the user the text instead if you can't edit it.
 
+   **Phase scripts in waves (keel 2.6.8)** — any 2.x project: replace `.claude/workflows/doc-sync.js`
+   and `change-template.js` verbatim. For each phase script whose phase has not started (no
+   `phase-N-<slug>` branch, Status ⬜), propose regenerating it from `phase-template.js`: its
+   `TASKS` become `WAVES` (show the grouping: a task that needs another's output goes in a later
+   wave), its `RESERVED_ADRS` become `"ADR-NNN <slug>"` with the numbers already in the
+   `docs/adr/README.md` index. Apply on approval; never touch a started or finished phase's script.
+   Run `node --check` on each, then `node .keel/check.mjs` (`workflow-syntax`, `workflow-placeholder`).
+
    **Slim keystone (keel 2.6)** — any 2.x project: run `references/keel-upgrade-guide.md`
    "Slim keystone and hooks (2.6)". For each long keystone section it shows where the text
    already lives, checks that home holds it word for word (or moves it there verbatim first),
