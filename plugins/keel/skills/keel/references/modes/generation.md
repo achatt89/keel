@@ -160,6 +160,10 @@ default to the current working directory). For each document:
   the real substance from the interview.
 - Apply the house style and conventions in `references/conventions.md` (IDs, status markers,
   cross-reference syntax, immutability rules).
+- **Priorities come from the founder.** A capability the founder names as a goal is `Must` in the
+  BRD unless the founder ranked it lower; a tight timeline moves it to a later phase, it does not
+  lower its priority. A priority Keel chose itself is marked in the Assumptions table like any
+  other default.
 - **Wire the cross-references as you go.** When BRD `REQ-xxx` is implemented by a PRD feature,
   link them. When an ADR settles a choice named in ARCHITECTURE, link it. Unlinked docs are half
   the value lost.
@@ -389,6 +393,9 @@ mandatory build loop — worktrees, doc-sync, merge — so the builder never has
      suites once and writes `.keel/evidence/phase-N.json`; `Doc Sync` calls `doc-sync.js`, which
      cites that file to fill the exit-gate table; `Merge` flips the CHANGELOG line and phase-status deploy state to
      `[merged]` on `main`.
+   - The plan's "Human gates" table lists every real-world event that needs a person, from the
+     interview and the Open decisions table; each row says what the agent builds until it opens.
+     An Open decision with a `founder` or `legal` decider names the gate it blocks.
    - Fill in the `WAVES` array with the scope items from that phase (each scope item = one task).
      Tasks in one wave run in parallel, so they must not depend on each other or write the same
      files; a task that needs another task's output (a scaffold, a schema, a module it calls) goes

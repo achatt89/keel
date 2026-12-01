@@ -3,6 +3,33 @@
 All notable changes to Keel are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [2.6.9] — 2026-12-01
+<!-- headline: Plans say who decides and who reviews while the founder is away. -->
+
+From the same independent study as 2.6.8: the judge marked down a generated suite because it
+had no rule for accepting proposed decisions while the founder is away, phases merged to `main`
+with no recorded review, a goal the founder stated was ranked "Should", and the runbook stub
+held nothing an operator could act on. Each fix is one small template change.
+
+### Changed
+- **Decisions follow their decider.** New standing rule "Who accepts a decision": a decision
+  whose deciders are engineering only is accepted by the task that builds it; a founder or legal
+  decision is never closed by an agent, which builds the stated safe default and stops only at
+  the human gate that decision names. The plan template gains a **Human gates** table: what
+  opens each gate, who opens it, and what the agent builds until then.
+- **Every phase merge names its review.** New interview question and standing rule "Merge
+  review": `agents` (default) merges only when the security review (and design review for UI)
+  shows no high or critical finding, and the merge commit carries `Reviewed-by:` lines with the
+  report paths; `founder` stops before the merge with a review packet.
+- **Stated goals stay Must.** A goal the founder names is `Must` in the BRD unless the founder
+  ranks it lower; a tight timeline moves it to a later phase instead.
+- **Runbook stubs are usable.** A RUNBOOK stub for a system that runs anything keeps four lines:
+  stop everything, reset local state, what happens when a gate or spend limit trips, who decides.
+
+### Upgrading
+`/keel upgrade` proposes the two standing rules, the Human gates table and the merge-review step
+for phases that have not started, and the four runbook lines. Nothing is applied without approval.
+
 ## [2.6.8] — 2026-12-01
 <!-- headline: Phase scripts run dependent tasks in order and keep reserved decision numbers fixed. -->
 

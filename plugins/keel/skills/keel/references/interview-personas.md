@@ -212,6 +212,10 @@ git/working-workflow section of AGENTS.md.
 >     immediately. Best for regulated/high-stakes codebases where autonomous retries need sign-off.
 >   *(Default: Bounded retries, then escalate.)* Record the choice — it's baked into
 >   `IMPLEMENTATION_PLAN`'s standing rules and every generated phase workflow script.
+> - **Merge review:** Who reviews a phase before it merges to `main`? *(Default: **agents**: the
+>   security and design reviewers must pass and the merge commit names their reports, so the founder
+>   can review any merge afterwards. **founder**: the phase stops before merge until the founder
+>   merges it.)* Record it in `IMPLEMENTATION_PLAN`'s standing rules; the phase script reads it.
 > - **Documentation in lockstep:** After *each chunk/phase* of work, auto-update `AGENTS.md`
 >   (current status), the `IMPLEMENTATION_PLAN` phase table, `CHANGELOG.md`, and any doc the
 >   change touched (ADRs, README index, RUNBOOK) — so docs never lag code? *(Default: yes — a

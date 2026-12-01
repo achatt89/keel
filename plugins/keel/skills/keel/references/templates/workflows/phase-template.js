@@ -119,9 +119,11 @@ const buildTask = (task, label) => agent(`
     flip Status to "Accepted (<today>)"). Do not create a new ADR number. If you must record a
     decision that has no reserved stub, create docs/adr/ADR-{{N}}-pending-<slug>.md (literally the
     word "pending", no number) — Integrate assigns the number.
-  - Decisions you did NOT get to make (needs founder/legal input): leave the stub "Proposed" and
-    add the question to docs/adr/README.md's Open decisions table with a Decider tag
-    (founder | engineering | legal). Never invent a decision to fill a stub.
+  - Who accepts (IMPLEMENTATION_PLAN "Who accepts a decision"): a stub whose Deciders are
+    engineering only is yours: fill it and flip it to Accepted. A founder or legal stub stays
+    "Proposed": build its stated safe default, keep or add its row in docs/adr/README.md's Open
+    decisions table with its Decider tag, and stop only at the Human gate that row names.
+    Never invent a decision to fill a stub.
   ── End ID rules ───────────────────────────────────────────────────────────
 
   ── If this task writes or edits a README or usage doc ─────────────────────
@@ -304,7 +306,14 @@ await agent(`
      — a "docs: sync" commit must follow the last code commit (only auto-archive / prune
      commits may come after it), and
      .keel/evidence/phase-{{N}}.json must exist on the branch. If either is missing, STOP.
-  3. Merge: git merge --no-ff phase-{{N}}-{{SLUG}} -m "merge(phase-{{N}}): {{PHASE_NAME}}"
+  2b. Merge review (IMPLEMENTATION_PLAN Standing rules "Merge review"):
+     - "founder": STOP here. Report the review packet (git diff --stat main...phase-{{N}}-{{SLUG}},
+       .keel/evidence/phase-{{N}}.json, the security and design report paths) and do not merge.
+     - "agents" (or no rule): the evidence file's security entry must show 0 confirmed high or
+       critical, and for UI 0 P0/P1; if not, STOP. If no security review ran, run the security owner on
+       git diff main...phase-{{N}}-{{SLUG}} now and apply the same rule.
+  3. Merge: git merge --no-ff phase-{{N}}-{{SLUG}} -m "merge(phase-{{N}}): {{PHASE_NAME}}" \\
+       -m "Reviewed-by: security <report path>" [-m "Reviewed-by: design <report path>"]
   4. Flip state — mechanical text edits only, no re-wording:
      - CHANGELOG.md: every [Unreleased] line tagged [on-branch] that references Phase {{N}} →
        [merged <short sha of the merge commit>]

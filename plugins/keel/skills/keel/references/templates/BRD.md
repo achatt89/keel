@@ -142,7 +142,9 @@ The result: {{COST_OF_THE_STATUS_QUO}}.
 <!-- Keel guidance: the core of the BRD. Group requirements by USER OUTCOME, not by
      component. Pick a 3–4-letter prefix per group from the project's domain and define
      it here once (e.g. "ING — Ingestion", "AUTH — Authentication"). Every row gets a
-     stable zero-padded ID and a MoSCoW priority (Must / Should / Could / Won't). These
+     stable zero-padded ID and a MoSCoW priority (Must / Should / Could / Won't). A goal the
+     founder states is Must unless the founder ranks it lower; never lower it as a default or to
+     fit a timeline (move it to a later phase instead). These
      IDs are referenced by PRD features and IMPLEMENTATION_PLAN phases — they are the
      traceability backbone. Add or remove groups to fit the domain. -->
 

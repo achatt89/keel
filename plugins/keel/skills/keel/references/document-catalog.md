@@ -27,7 +27,10 @@ a one-line justification per full document and per stub, and adjust.
 
 A stub is the type's file at its usual path, from `references/templates/STUB.md`: the title, **Not
 needed yet** (the reason, quoting the interview), **Write it when** (the trigger), **Meanwhile**
-(where the facts live now), and the marker `<!-- keel:stub trigger=<id> -->`. It is about 300 B,
+(where the facts live now), and the marker `<!-- keel:stub trigger=<id> -->`. A `RUNBOOK.md` stub
+for a system that runs anything (agents, jobs, a local stack) also keeps four **Until then** lines:
+stop everything, reset local state, what happens when a gate or spend limit trips, who decides.
+It is about 300 B (a RUNBOOK stub about 700 B),
 listed in the AGENTS.md document map as "(stub)", and never always-loaded. `/keel check` reports a
 missing type (`missing-type`) and a stub whose trigger the repo now shows (`stub-triggered`).
 
