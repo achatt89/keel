@@ -12,8 +12,8 @@ description: >
   phases"); "keel version" ("is my keel up to date"); "keel check" ("check my docs for drift");
   "keel answer" / "keel merge" (team answers).
 metadata:
-  version: 2.6.9
-  userVersion: 2.6.9
+  version: 2.6.10
+  userVersion: 2.6.10
 license: MIT
 ---
 
