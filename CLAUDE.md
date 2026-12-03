@@ -54,7 +54,9 @@ keel documents projects using the templates in references/templates/. The docume
 ## Current status
 Docs site cutover (no plugin version): `site/` (React, TLA DS from GitHub Packages) deploys to keel.thelogicatelier.com via `.github/workflows/pages.yml`; old `docs/index.html` single page retired.
 
-v2.6.9 — absent founder (study judgement): standing rules "Who accepts a decision" (Deciders tag) + "Merge review" (agents|founder, Reviewed-by trailers, Merge step 2b) + Human gates table; stated goals stay Must in BRD; RUNBOOK stub keeps 4 Until-then lines; upgrade proposes them. Tag keel--v2.6.9 local, NOT pushed (waits for rerun + founder OK).
+v2.6.10 — bug fix from the 2.6.9 study rerun: /keel check workflow-placeholder skips the verbatim change-template.js (2.6.8 regression: no fresh suite checked clean), adr-status-stale reads only branch-like names in "on `…`", agents merge review has a fallback reviewer when the security skill was declined. Founder OK 1 Dec (k_ship). Pushed with tag keel--v2.6.10 (also publishes 2.6.9 and the 2.6.8 notes fix).
+
+v2.6.9 — absent founder (study judgement): standing rules "Who accepts a decision" (Deciders tag) + "Merge review" (agents|founder, Reviewed-by trailers, Merge step 2b) + Human gates table; stated goals stay Must in BRD; RUNBOOK stub keeps 4 Until-then lines; upgrade proposes them. Rerun 1 Dec: 33/40 vs 33/40. Founder merged it (k_merge); published with 2.6.10.
 
 v2.6.8 — bug fix from the Keel study (cortextOS v2 brief): phase scripts run tasks in waves (dependent tasks in a later wave, each wave merged before the next), reserved ADR numbers fixed in the script ("ADR-NNN slug"; next free counts reserved rows), double-quoted strings + node --check (apostrophe bug), {{…}} = generation / <…> = run time, scripts no longer cite references/templates paths, doc-sync git add per existing path; /keel check workflow-syntax + workflow-placeholder; upgrade proposes regenerating unstarted phase scripts. Self-tests green. Pushed with tag keel--v2.6.8 (1 Dec, founder OK).
 

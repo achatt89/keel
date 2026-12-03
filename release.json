@@ -3,20 +3,19 @@
   "schemaVersion": 1,
   "name": "keel",
   "repository": "https://github.com/achatt89/keel",
-  "version": "2.6.9",
-  "latest": "2.6.9",
-  "date": "2026-12-01",
-  "headline": "Plans say who decides and who reviews while the founder is away.",
-  "summary": "From the same independent study as 2.6.8: the judge marked down a generated suite because it had no rule for accepting proposed decisions while the founder is away, phases merged to `main` with no recorded review, a goal the founder stated was ranked \"Should\", and the runbook stub held nothing an operator could act on. Each fix is one small template change.",
+  "version": "2.6.10",
+  "latest": "2.6.10",
+  "date": "2026-12-03",
+  "headline": "/keel check passes on a fresh suite again, and agent merge review works without a security owner.",
+  "summary": "Bug fix, from the blind rerun of the Keel study (2.6.9). One fix is a regression in the public 2.6.8: `/keel check` flagged the change script that generation copies word for word, so no fresh suite could reach a clean check.",
   "highlights": [
-    "Decisions follow their decider",
-    "Every phase merge names its review",
-    "Stated goals stay Must",
-    "Runbook stubs are usable"
+    "Clean check on a fresh suite (2.6.8 regression)",
+    "No false \"built\" on a phase",
+    "Merge review with no security owner"
   ],
-  "tag": "keel--v2.6.9",
-  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.9",
-  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.8...keel--v2.6.9",
+  "tag": "keel--v2.6.10",
+  "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.10",
+  "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.9...keel--v2.6.10",
   "install": {
     "commands": [
       "/plugin marketplace add achatt89/keel",
@@ -73,6 +72,22 @@
     "node": ">=18, for the .keel/*.mjs helper scripts keel installs in a project"
   },
   "versions": [
+    {
+      "version": "2.6.10",
+      "date": "2026-12-03",
+      "audience": "user",
+      "headline": "/keel check passes on a fresh suite again, and agent merge review works without a security owner.",
+      "summary": "Bug fix, from the blind rerun of the Keel study (2.6.9). One fix is a regression in the public 2.6.8: `/keel check` flagged the change script that generation copies word for word, so no fresh suite could reach a clean check.",
+      "highlights": [
+        "Clean check on a fresh suite (2.6.8 regression)",
+        "No false \"built\" on a phase",
+        "Merge review with no security owner"
+      ],
+      "notes": "Bug fix, from the blind rerun of the Keel study (2.6.9). One fix is a regression in the public\n2.6.8: `/keel check` flagged the change script that generation copies word for word, so no\nfresh suite could reach a clean check.\n\n### Fixed\n- **Clean check on a fresh suite (2.6.8 regression).** `workflow-placeholder` no longer reports\n  the verbatim `change-template.js`, whose placeholders are filled when a change starts.\n- **No false \"built\" on a phase.** `adr-status-stale` treats only a branch-like name in\n  \"on `…`\" as a phase on its branch, so a row saying \"on `fake`\" no longer marks the phase built.\n- **Merge review with no security owner.** When the security skill was declined, `agents` merge\n  review now has a fallback: one subagent reviews the phase diff against the engineering\n  non-negotiables, the threat model mitigations and the pre-PR checklist, and writes the\n  security review report that the merge rule reads.",
+      "tag": "keel--v2.6.10",
+      "tagUrl": "https://github.com/achatt89/keel/tree/keel--v2.6.10",
+      "compareUrl": "https://github.com/achatt89/keel/compare/keel--v2.6.9...keel--v2.6.10"
+    },
     {
       "version": "2.6.9",
       "date": "2026-12-01",

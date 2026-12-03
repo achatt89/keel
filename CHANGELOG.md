@@ -3,6 +3,23 @@
 All notable changes to Keel are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [2.6.10] — 2026-12-03
+<!-- headline: /keel check passes on a fresh suite again, and agent merge review works without a security owner. -->
+
+Bug fix, from the blind rerun of the Keel study (2.6.9). One fix is a regression in the public
+2.6.8: `/keel check` flagged the change script that generation copies word for word, so no
+fresh suite could reach a clean check.
+
+### Fixed
+- **Clean check on a fresh suite (2.6.8 regression).** `workflow-placeholder` no longer reports
+  the verbatim `change-template.js`, whose placeholders are filled when a change starts.
+- **No false "built" on a phase.** `adr-status-stale` treats only a branch-like name in
+  "on `…`" as a phase on its branch, so a row saying "on `fake`" no longer marks the phase built.
+- **Merge review with no security owner.** When the security skill was declined, `agents` merge
+  review now has a fallback: one subagent reviews the phase diff against the engineering
+  non-negotiables, the threat model mitigations and the pre-PR checklist, and writes the
+  security review report that the merge rule reads.
+
 ## [2.6.9] — 2026-12-01
 <!-- headline: Plans say who decides and who reviews while the founder is away. -->
 
